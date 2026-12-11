@@ -317,6 +317,7 @@ class actDATAmodel {
 
 class YMDDATAmodel {
   YMDDATAmodel({
+    this.raw = const {},
     this.NO = '',
     this.Item = '',
     this.PartNO = '',
@@ -591,4 +592,7 @@ class YMDDATAmodel {
 
   String HotWaterRinse41Temp;
   String HotWaterRinse41Time;
+
+  /// The row as MES sent it; the tank columns read their values from it.
+  Map<String, dynamic> raw;
 }

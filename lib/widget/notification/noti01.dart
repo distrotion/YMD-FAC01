@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../bloc/cubit/NotificationEvent.dart';
+import '../../bloc/Cubit/NotificationEvent.dart';
 
 //!Bloc provider and builder
 class BlocBuilderNotification extends StatelessWidget {
@@ -174,7 +174,7 @@ class _Box_notification_ErrorState extends State<Box_notification_Error> {
 
     //----------------------------------------------------------------
     TextStyle costomtext_title = const TextStyle(
-      fontFamily: 'Mitr',
+      fontFamily: 'Sarabun',
       color: Color(0xdd000000),
       fontSize: 14,
       fontWeight: FontWeight.w400,
@@ -186,7 +186,7 @@ class _Box_notification_ErrorState extends State<Box_notification_Error> {
     TextStyle costomtext = const TextStyle(
       color: Colors.black87,
       fontSize: 12,
-      fontFamily: 'Mitr',
+      fontFamily: 'Sarabun',
     );
     //----------------------------------------------------------------
     Image _ShowIconStatus = Image(
@@ -296,7 +296,7 @@ class _Box_notification_seccessionState
 
     //----------------------------------------------------------------
     TextStyle costomtext_title = const TextStyle(
-      fontFamily: 'Mitr',
+      fontFamily: 'Sarabun',
       color: Color(0xdd000000),
       fontSize: 14,
       fontWeight: FontWeight.w400,
@@ -308,7 +308,7 @@ class _Box_notification_seccessionState
     TextStyle costomtext = const TextStyle(
       color: Colors.black87,
       fontSize: 12,
-      fontFamily: 'Mitr',
+      fontFamily: 'Sarabun',
     );
     //----------------------------------------------------------------
     Image _ShowIconStatus = Image(
@@ -417,7 +417,7 @@ class _Box_notification_WarningState extends State<Box_notification_Warning> {
 
     //----------------------------------------------------------------
     TextStyle costomtext_title = const TextStyle(
-      fontFamily: 'Mitr',
+      fontFamily: 'Sarabun',
       color: Color(0xdd000000),
       fontSize: 14,
       fontWeight: FontWeight.w400,
@@ -429,7 +429,7 @@ class _Box_notification_WarningState extends State<Box_notification_Warning> {
     TextStyle costomtext = const TextStyle(
       color: Colors.black87,
       fontSize: 12,
-      fontFamily: 'Mitr',
+      fontFamily: 'Sarabun',
     );
     //----------------------------------------------------------------
     Image _ShowIconStatus = Image(
@@ -536,7 +536,7 @@ class _Box_notification_infoState extends State<Box_notification_info> {
 
     //----------------------------------------------------------------
     TextStyle costomtext_title = const TextStyle(
-      fontFamily: 'Mitr',
+      fontFamily: 'Sarabun',
       color: Color(0xdd000000),
       fontSize: 14,
       fontWeight: FontWeight.w400,
@@ -548,7 +548,7 @@ class _Box_notification_infoState extends State<Box_notification_info> {
     TextStyle costomtext = const TextStyle(
       color: Colors.black87,
       fontSize: 12,
-      fontFamily: 'Mitr',
+      fontFamily: 'Sarabun',
     );
     //----------------------------------------------------------------
     Image _ShowIconStatus = Image(

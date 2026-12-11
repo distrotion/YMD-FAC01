@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../styles/plating_theme.dart';
+
 import 'tablebox.dart';
 
 class MasterTable_AUTOSN extends StatelessWidget {
@@ -8,7 +10,7 @@ class MasterTable_AUTOSN extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.grey.shade500,
+      color: PlatingColors.ink,
       child: Row(
         children: [
           Row(
@@ -737,6 +739,7 @@ class MasterTable_AUTOSNDATA extends StatelessWidget {
     this.HotWaterRinse41Time,
     this.nint,
     this.SetParName,
+    this.SetQty,
   });
   String? NO;
   String? Item;
@@ -888,10 +891,13 @@ class MasterTable_AUTOSNDATA extends StatelessWidget {
 
   Function(String)? SetParName;
 
+  /// Opens the QTY popup for the bar with this item id.
+  Function(String)? SetQty;
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: (nint ?? 0) % 2 == 0 ? Colors.white : Colors.grey.shade300,
+      color: (nint ?? 0) % 2 == 0 ? Colors.white : PlatingColors.rowAlt,
       child: Row(
         children: [
           Row(
@@ -926,31 +932,20 @@ class MasterTable_AUTOSNDATA extends StatelessWidget {
                   ],
                 ),
               ),
-              InkWell(
-                onTap: () {
-                  if (SetParName != null) {
-                    SetParName!(Item ?? '');
-                  }
-                },
-                child: SizedBox(
-                  width: 120,
-                  child: Column(
-                    children: [
-                      rowbox_type0_data(
-                        Head: PartName,
-                      ),
-                    ],
-                  ),
+              SizedBox(
+                width: 120,
+                child: rowbox_type0_edit(
+                  Head: PartName,
+                  hint: 'Click to change the program no.',
+                  onTap: SetParName == null ? null : () => SetParName!(Item ?? ''),
                 ),
               ),
               SizedBox(
                 width: 120,
-                child: Column(
-                  children: [
-                    rowbox_type0_data(
-                      Head: QTY,
-                    ),
-                  ],
+                child: rowbox_type0_edit(
+                  Head: QTY,
+                  hint: 'Click to change the QTY',
+                  onTap: SetQty == null ? null : () => SetQty!(Item ?? ''),
                 ),
               ),
               SizedBox(

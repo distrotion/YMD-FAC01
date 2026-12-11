@@ -1,212 +1,136 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-
-//--------------------------------------------- Bloc
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 import '../../bloc/BlocEvent/LoginEvent.dart';
 import '../../data/global.dart';
 import '../../mainBody.dart';
-// import 'package:tpk_login_arsa_01/script/bloc/login/login_bloc.dart';
-// import 'package:tpk_login_arsa_01/script/bloc/login/login_event.dart';
+import '../../styles/plating_theme.dart';
+import '../common/ComBrandLogo.dart';
+import '../menu/nav_items.dart';
 
-//---------------------------------------------
+/// Top bar: menu, logo, where you are (line and page), clock, account.
+class App_Bar extends StatelessWidget {
+  const App_Bar({Key? key}) : super(key: key);
 
-String pageactive = '';
-
-class App_Bar extends StatefulWidget {
-  App_Bar({Key? key}) : super(key: key);
-
-  @override
-  _App_BarState createState() => _App_BarState();
-}
-
-class _App_BarState extends State<App_Bar> {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 70,
-      width: MediaQuery.of(context).size.width,
-      color: Color(0xff0b1327),
+    final here = navLookup(Pagememory);
+    return SizedBox(
+      height: 64,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Logo2(),
-          Logo1(),
-          Padding(
-            padding: const EdgeInsets.only(left: 20),
-            child: Text("Line : " + namepage(Pagememory)),
+          const SizedBox(width: 8),
+          IconButton(
+            tooltip: 'Menu',
+            icon: const Icon(Icons.menu_rounded, color: Colors.white),
+            onPressed: () => mainScaffoldKey.currentState?.openDrawer(),
           ),
-          //Text(MediaQuery.of(context).size.width.toString()),
-          //Text("  |  <--->  |  " + current_page.toString()),
-          Spacer(),
-          Pack_topright_bar(),
+          const SizedBox(width: 6),
+          InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => mainScaffoldKey.currentState?.openDrawer(),
+            child: const ComBrandLogo(height: 40),
+          ),
+          const SizedBox(width: 18),
+          Text('Fac01 plating',
+              style: PlatingText.pageTitle.copyWith(color: Colors.white, fontSize: 20)),
+          const SizedBox(width: 18),
+          if (here != null) _WhereChip(line: here.line.name, page: here.item.label),
+          const Spacer(),
+          const _Clock(),
+          const SizedBox(width: 12),
+          IconButton(
+            tooltip: 'Notifications',
+            icon: const Icon(Icons.notifications_none_rounded, color: Colors.white70),
+            onPressed: () {},
+          ),
+          const _AccountButton(),
+          const SizedBox(width: 16),
         ],
       ),
     );
   }
-
-  ///###################################################################################
 }
 
-class Logo2 extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 18),
-      child: InkWell(
-        onTap: () {
-          Scaffold.of(context).openDrawer();
-        },
-        child: Container(
-          height: 40,
-          width: 80,
-          color: Colors.white,
-
-          child: Padding(
-            padding: const EdgeInsetsDirectional.all(1),
-            child: Container(
-              height: 35,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                image: DecorationImage(
-                  image: AssetImage("assets/images/logo_tpk.png"),
-                  fit: BoxFit.fitWidth,
-                ),
-              ),
-            ),
-          ),
-
-          //color: Colors.white,
-        ),
-      ),
-    );
-  }
-}
-
-//============================================================
-class Logo1 extends StatelessWidget {
-  const Logo1({Key? key}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 25),
-      child: Container(
-        color: Color(0xff0b1327),
-        child: Text(
-          "Yamato denki Fac01",
-          style: TextStyle(
-            fontFamily: 'Mitr',
-            color: Colors.white,
-            fontSize: 26,
-            fontWeight: FontWeight.w400,
-            fontStyle: FontStyle.normal,
-            letterSpacing: 0,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class Pack_topright_bar extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 20),
-      child: Container(
-          width: 150,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [Time_(), Icon_bell(), Icon_profile()],
-          )),
-    );
-  }
-}
-
-class Icon_bell extends StatelessWidget {
-  const Icon_bell({Key? key}) : super(key: key);
+class _WhereChip extends StatelessWidget {
+  const _WhereChip({required this.line, required this.page});
+  final String line;
+  final String page;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      // width: 24,
-      // height: 24,
-      decoration: new BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0x1AFFFFFF),
+        borderRadius: BorderRadius.circular(20),
       ),
-      child: IconButton(
-        onPressed: () {},
-        icon: Image.asset("assets/icons/icon-notifications.png"),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(line, style: PlatingText.value.copyWith(color: PlatingColors.robot, fontSize: 13)),
+          const SizedBox(width: 8),
+          Text(page, style: PlatingText.body.copyWith(color: Colors.white, fontSize: 13)),
+        ],
       ),
     );
   }
 }
 
-class Icon_profile extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return new InkWell(
-      onLongPress: () {
-        LoginContext.read<Login_Bloc>().add(Logout());
-      },
-      child: Container(
-          width: 24,
-          height: 24,
-          decoration: new BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: Colors.brown.shade300)),
-    );
-  }
-}
+class _Clock extends StatelessWidget {
+  const _Clock();
 
-class Time_ extends StatefulWidget {
-  Time_({Key? key}) : super(key: key);
-
-  @override
-  _Time_State createState() => _Time_State();
-}
-
-class _Time_State extends State<Time_> {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder(
       stream: Stream.periodic(const Duration(seconds: 1)),
-      builder: (context, snapshot) {
-        return Center(
-          child: Text(
-            DateFormat(' hh:mm a').format(DateTime.now()),
-            style: TextStyle(
-              fontFamily: 'Mitr',
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              fontStyle: FontStyle.normal,
-            ),
-          ),
+      builder: (context, _) {
+        final now = DateTime.now();
+        return Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(DateFormat('HH:mm:ss').format(now),
+                style: PlatingText.value.copyWith(color: Colors.white, fontSize: 16)),
+            Text(DateFormat('EEE d MMM yyyy').format(now),
+                style: PlatingText.body.copyWith(color: Colors.white60, fontSize: 11)),
+          ],
         );
       },
     );
   }
 }
 
-String namepage(int input) {
-  String output = 'Main Menu';
+class _AccountButton extends StatelessWidget {
+  const _AccountButton();
 
-  if (input == 1) {
-    output = "AUTO SN";
-  } else if (input == 2) {
-    output = "AUTO SN ";
-  } else if (input == 3) {
-    output = "AUTO CU";
-  } else if (input == 4) {
-    output = "AUTO CU";
-  } else if (input == 5) {
-    output = "AUTO PEELING 02";
-  } else if (input == 6) {
-    output = "AUTO PEELING 02";
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<String>(
+      tooltip: 'Account',
+      offset: const Offset(0, 48),
+      onSelected: (choice) {
+        if (choice == 'signout') LoginContext.read<Login_Bloc>().add(Logout());
+      },
+      itemBuilder: (_) => const [
+        PopupMenuItem(
+          value: 'signout',
+          child: Row(children: [
+            Icon(Icons.logout_rounded, size: 18),
+            SizedBox(width: 10),
+            Text('Sign out'),
+          ]),
+        ),
+      ],
+      child: const CircleAvatar(
+        radius: 16,
+        backgroundColor: Color(0x26FFFFFF),
+        child: Icon(Icons.person_rounded, color: Colors.white, size: 19),
+      ),
+    );
   }
-
-  return output;
 }
+
+/// Line name for a page number; 'Main Menu' on the home page.
+String namepage(int input) => navLookup(input)?.line.name ?? 'Main Menu';

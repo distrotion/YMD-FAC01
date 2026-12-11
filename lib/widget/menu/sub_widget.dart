@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../styles/plating_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../bloc/BlocEvent/ChangePageEvent.dart';
@@ -6,8 +7,7 @@ import '../../data/global.dart';
 import '../../mainBody.dart';
 
 class menu_normal extends StatelessWidget {
-  menu_normal({Key? key, this.name, this.icon, required this.page})
-      : super(key: key);
+  menu_normal({Key? key, this.name, this.icon, required this.page}) : super(key: key);
   String? name;
   Widget page;
   String? icon;
@@ -33,10 +33,10 @@ class menu_normal extends StatelessWidget {
             Align(
               alignment: Alignment.center,
               child: Container(
-                  height: 24,
-                  width: 24,
+                  height: 18,
+                  width: 4,
                   decoration: BoxDecoration(
-                    color: Colors.redAccent.shade400,
+                    color: PlatingColors.live,
                     // image: DecorationImage(
                     //   image: AssetImage(""),
                     //   fit: BoxFit.fitWidth,
@@ -50,7 +50,7 @@ class menu_normal extends StatelessWidget {
                 child: Text(
                   "   " + _name,
                   style: TextStyle(
-                    fontFamily: 'Mitr',
+                    fontFamily: 'Sarabun',
                     color: Colors.white,
                     fontSize: 14,
                     fontWeight: FontWeight.w300,
@@ -121,7 +121,7 @@ class menu_sub extends StatelessWidget {
                 child: Text(
                   "   " + _name,
                   style: const TextStyle(
-                    fontFamily: 'Mitr',
+                    fontFamily: 'Sarabun',
                     color: Colors.white,
                     fontSize: 10,
                     fontWeight: FontWeight.w300,

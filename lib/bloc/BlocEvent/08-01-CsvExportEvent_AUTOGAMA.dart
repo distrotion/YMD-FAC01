@@ -9,6 +9,11 @@ import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 
 import '../../data/datadummy.dart';
+import '../../bloc/Cubit/NotificationEvent.dart';
+import '../../config/app_config.dart';
+import '../../widget/function/download_csv.dart';
+import '../../data/mes_repository.dart';
+import '../../widget/function/export_stage_csv.dart';
 import '../../data/global.dart';
 import '../../data/model.dart';
 import '../../data/modelmaster.dart';
@@ -21,7 +26,6 @@ import '../../page/page2.dart';
 
 //-------------------------------------------------
 
-String server = GserverYMD1;
 //  INDreportGAMAVAR.selectedDate
 
 abstract class CsvExport_AUTOGAMA_Event {}
@@ -42,10 +46,14 @@ class CsvExport_AUTOGAMA_Bloc
   }
   Future<void> _CsvExport_AUTOGAMAGet_Function(List<YMDDATAMASTERmodel2> toAdd,
       Emitter<List<YMDDATAMASTERmodel2>> emit) async {
-    final response = await Dio().post(
-      server + "selectedDate_AUTOGAMA",
-      data: {"date": INDreportGAMAVAR.selectedDate},
-    );
+    final response = await MesRepository.fetchWideRows(
+        MesLines.autoGama,
+        date: INDreportGAMAVAR.selectedDate);
+    if (response.statusCode != 200) {
+      BlocProvider.of<BlocNotification>(contextGB).UpdateNotification(
+          "", "Cannot load data from MES", enumNotificationlist.Error);
+      return;
+    }
 
     // final response = await http.post(Uri.parse(server + "getcsvdata"), body: {
     //   "date": selectedDate.toString()
@@ -63,6 +71,7 @@ class CsvExport_AUTOGAMA_Bloc
       for (var i = 0; i < databuff.length; i++) {
         //
         output.add(YMDDATAMASTERmodel2(
+          raw: Map<String, dynamic>.from(databuff[i]),
           NO: '${i + 1}',
           Item: _NullCheck(databuff[i]['ItemID']),
           ItemNO: _NullCheck(databuff[i]['ItemNO']),
@@ -325,17 +334,36 @@ class CsvExport_AUTOGAMA_Bloc
     } else {
       print("NO SERVICE");
     }
-    ExpCSV(output);
+    final saved = await downloadStageCsv(MesLines.autoGama, 'DATA ${INDreportGAMAVAR.selectedDate}.csv', [
+      for (final bar in output)
+        StageCsvBar(
+          no: bar.NO,
+          item: bar.Item,
+          partNo: bar.PartNO,
+          partName: bar.PartName,
+          qty: bar.QTY,
+          loadingTime: bar.LoadingTime01,
+          row: bar.raw,
+        ),
+    ]);
+    if (!saved) {
+      BlocProvider.of<BlocNotification>(contextGB).UpdateNotification(
+          "", "Cannot read the tank list from MES", enumNotificationlist.Error);
+    }
     emit(output);
   }
 
   Future<void> _CsvExport_AUTOGAMAGet_Function_R(
       List<YMDDATAMASTERmodel2> toAdd,
       Emitter<List<YMDDATAMASTERmodel2>> emit) async {
-    final response = await Dio().post(
-      server + "selectedDate_AUTOGAMA",
-      data: {"date": INDreportGAMAVAR.selectedDate},
-    );
+    final response = await MesRepository.fetchWideRows(
+        MesLines.autoGama,
+        date: INDreportGAMAVAR.selectedDate);
+    if (response.statusCode != 200) {
+      BlocProvider.of<BlocNotification>(contextGB).UpdateNotification(
+          "", "Cannot load data from MES", enumNotificationlist.Error);
+      return;
+    }
 
     // final response = await http.post(Uri.parse(server + "getcsvdata"), body: {
     //   "date": selectedDate.toString()
@@ -354,6 +382,7 @@ class CsvExport_AUTOGAMA_Bloc
       for (var i = 0; i < databuff.length; i++) {
         //
         output.add(YMDDATAMASTERmodel2(
+          raw: Map<String, dynamic>.from(databuff[i]),
           NO: '${i + 1}',
           Item: _NullCheck(databuff[i]['ItemID']),
           ItemNO: _NullCheck(databuff[i]['ItemNO']),
@@ -660,9 +689,7 @@ ExpCSV(List<YMDDATAMASTERmodel2> data) {
   }
   String datetada = "${selectedDate.toLocal()}".split(' ')[0];
   String csv = const ListToCsvConverter().convert(rows);
-  AnchorElement(href: "data:text/plain;charset=utf-8,$csv")
-    ..setAttribute("download", "DATA ${INDreportGAMAVAR.selectedDate}.csv")
-    ..click();
+  downloadCsv("DATA ${INDreportGAMAVAR.selectedDate}.csv", csv);
 }
 
 String _daycon(String input) {

@@ -295,6 +295,7 @@ class YMDDATAMASTERmodel {
 
 class YMDDATAMASTERmodel2 {
   YMDDATAMASTERmodel2({
+    this.raw = const {},
     this.NO = '',
     this.Item = '',
     this.ItemNO = '',
@@ -817,4 +818,7 @@ class YMDDATAMASTERmodel2 {
   String? TANK50Rpm;
 
   int? nint;
+
+  /// The row as MES sent it; the tank columns read their values from it.
+  Map<String, dynamic> raw;
 }

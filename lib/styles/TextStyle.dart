@@ -21,7 +21,7 @@ class TxtStyle extends TextStyle {
   final Color color;
   final FontWeight fontWeight;
   final double fontSize;
-  final String fontFamily = 'Mitr';
+  final String fontFamily = 'Sarabun';
   final FontStyle fontStyle = FontStyle.normal;
 
   const TxtStyle(
@@ -35,7 +35,7 @@ class TxtStyleBlackBG extends TextStyle {
   final Color color;
   final FontWeight fontWeight;
   final double fontSize;
-  final String fontFamily = 'Mitr';
+  final String fontFamily = 'Sarabun';
   final FontStyle fontStyle = FontStyle.normal;
 
   const TxtStyleBlackBG(
@@ -49,7 +49,7 @@ class TxtStyleWhiteBG extends TextStyle {
   final Color color;
   final FontWeight fontWeight;
   final double fontSize;
-  final String fontFamily = 'Mitr';
+  final String fontFamily = 'Sarabun';
   final FontStyle fontStyle = FontStyle.normal;
 
   const TxtStyleWhiteBG(

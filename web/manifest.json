@@ -1,11 +1,11 @@
 {
-    "name": "datamonitor01",
-    "short_name": "datamonitor01",
+    "name": "Yamato Denki Fac01",
+    "short_name": "Yamato Fac01",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#13233A",
+    "theme_color": "#13233A",
+    "description": "Plating line monitor and reports, factory 01",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

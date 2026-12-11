@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'styles/plating_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'bloc/BlocEvent/ChangePageEvent.dart';
 import 'bloc/BlocEvent/LoginEvent.dart';
-import 'bloc/cubit/NotificationEvent.dart';
-import 'bloc/cubit/Rebuild.dart';
+import 'bloc/Cubit/NotificationEvent.dart';
+import 'bloc/Cubit/Rebuild.dart';
 import 'data/global.dart';
 import 'page/loginpage.dart';
 import 'widget/appbar/AppBar.dart';
@@ -14,6 +15,9 @@ import 'widget/notification/noti01.dart';
 //-------------------------------------
 
 late BuildContext MainBodyContext;
+
+/// Scaffold of the signed-in shell: opens and closes the side menu from anywhere.
+final GlobalKey<ScaffoldState> mainScaffoldKey = GlobalKey<ScaffoldState>();
 late BuildContext LoginContext;
 
 class MainBlocRebuild extends StatelessWidget {
@@ -35,10 +39,7 @@ class MainBlocRebuild extends StatelessWidget {
                         return Stack(
                           children: [
                             pre_login(),
-                            Positioned(
-                                top: 64,
-                                right: 24,
-                                child: BlocBuilderNotification()),
+                            Positioned(top: 64, right: 24, child: BlocBuilderNotification()),
                           ],
                         );
                       },
@@ -90,9 +91,14 @@ class MainBody extends StatelessWidget {
   Widget build(BuildContext context) {
     MainBodyContext = context;
     return Scaffold(
+        key: mainScaffoldKey,
         appBar: AppBar(
-          backgroundColor: const Color(0xFF0b1327),
-          actions: <Widget>[App_Bar()],
+          backgroundColor: PlatingColors.ink,
+          toolbarHeight: 64,
+          automaticallyImplyLeading: false,
+          titleSpacing: 0,
+          elevation: 0,
+          title: App_Bar(),
         ),
         drawer: MainMenu(),
         body: page);

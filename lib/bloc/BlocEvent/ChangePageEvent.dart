@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/global.dart';
-import '../../page/01DASHBOARD_AUTOSN/dashboardvar_AUTOSN.dart';
+import '../../page/01DASHBOARD_AUTOSN/Dashboardvar_AUTOSN.dart';
 import '../../page/03DASHBOARD_AUTOCU/Dashboardvar_AUTOCU.dart';
 import '../../page/05DASHBOARD_AUTOPEELING02/Dashboardvar_AUTOPEELING02.dart';
 import '../../page/page0.dart';
 import '../../page/page2.dart';
-import '../../widget/menu/mainmenu.dart';
+import '../../mainBody.dart';
 
 //-------------------------------------------------
 
@@ -52,11 +52,13 @@ class ChangePage_Bloc extends Bloc<ChangePage_Event, Widget> {
     //   });
     // }
 
-    Navigator.pop(MenuContext);
+    // close the side menu only when the page was picked from it
+    final shell = mainScaffoldKey.currentState;
+    if (shell != null && shell.isDrawerOpen) shell.closeDrawer();
 
     emit(CuPage);
   }
 }
 
-    //   // BlocProvider.of<BlocNotification>(contextGB)
-    //   //     .UpdateNotification("", "Error", enumNotificationlist.Error);
+//   // BlocProvider.of<BlocNotification>(contextGB)
+//   //     .UpdateNotification("", "Error", enumNotificationlist.Error);

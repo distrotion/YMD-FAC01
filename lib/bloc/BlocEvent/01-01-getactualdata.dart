@@ -1,14 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:dio/dio.dart';
 import 'package:intl/intl.dart';
 
+import '../../config/app_config.dart';
+import '../../data/mes_repository.dart';
 import '../../data/global.dart';
 import '../../data/model.dart';
 import '../../data/test.dart';
 
 //-------------------------------------------------
 
-String server = GserverYMD1;
 
 abstract class ACTUALDATA_Event {}
 
@@ -20,12 +20,29 @@ class ACTUALDATA_Bloc extends Bloc<ACTUALDATA_Event, List<YMDDATAmodel>> {
       return _Function_01([], emit);
     });
   }
+  bool _loading = false;
+  String _shownSignature = '';
+
   Future<void> _Function_01(
       List<YMDDATAmodel> toAdd, Emitter<List<YMDDATAmodel>> emit) async {
-    final response = await Dio().post(
-      server + "Today",
-      data: {},
-    );
+    // One request at a time: a slow reply must not be overtaken by the next refresh tick.
+    if (_loading) return;
+    _loading = true;
+    try {
+      await _loadRows(emit);
+    } catch (_) {
+      // Keep the rows already on screen; the next tick tries again.
+    } finally {
+      _loading = false;
+    }
+  }
+
+  Future<void> _loadRows(Emitter<List<YMDDATAmodel>> emit) async {
+    final response = await MesRepository.fetchWideRows(MesLines.autoSn);
+    // A failed request keeps the last good rows instead of blanking the table.
+    if (response.statusCode != 200) return;
+    if (response.signature == _shownSignature) return;
+    _shownSignature = response.signature;
 
     List<YMDDATAmodel> output = [];
     if (response.statusCode == 200) {
@@ -36,6 +53,7 @@ class ACTUALDATA_Bloc extends Bloc<ACTUALDATA_Event, List<YMDDATAmodel>> {
       for (var i = 0; i < databuff.length; i++) {
         //
         output.add(YMDDATAmodel(
+          raw: Map<String, dynamic>.from(databuff[i]),
           NO: '${i + 1}',
           Item: _NullCheck(databuff[i]['ItemID']),
           PartNO: _NullCheck(databuff[i]['PartNumber']),

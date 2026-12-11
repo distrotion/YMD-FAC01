@@ -9,6 +9,11 @@ import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 
 import '../../data/datadummy.dart';
+import '../../bloc/Cubit/NotificationEvent.dart';
+import '../../config/app_config.dart';
+import '../../widget/function/download_csv.dart';
+import '../../data/mes_repository.dart';
+import '../../widget/function/export_stage_csv.dart';
 import '../../data/global.dart';
 import '../../data/model.dart';
 import '../../data/test.dart';
@@ -18,7 +23,6 @@ import '../../page/page2.dart';
 
 //-------------------------------------------------
 
-String server = GserverYMD1;
 //  INDreportVAR.selectedDate
 
 abstract class CsvExport_Event {}
@@ -38,10 +42,14 @@ class CsvExport_Bloc extends Bloc<CsvExport_Event, List<YMDDATAmodel>> {
   }
   Future<void> _CsvExportGet_Function(
       List<YMDDATAmodel> toAdd, Emitter<List<YMDDATAmodel>> emit) async {
-    final response = await Dio().post(
-      server + "selectedDate",
-      data: {"date": INDreportVAR.selectedDate},
-    );
+    final response = await MesRepository.fetchWideRows(
+        MesLines.autoSn,
+        date: INDreportVAR.selectedDate);
+    if (response.statusCode != 200) {
+      BlocProvider.of<BlocNotification>(contextGB).UpdateNotification(
+          "", "Cannot load data from MES", enumNotificationlist.Error);
+      return;
+    }
 
     // final response = await http.post(Uri.parse(server + "getcsvdata"), body: {
     //   "date": selectedDate.toString()
@@ -59,6 +67,7 @@ class CsvExport_Bloc extends Bloc<CsvExport_Event, List<YMDDATAmodel>> {
       for (var i = 0; i < databuff.length; i++) {
         //
         output.add(YMDDATAmodel(
+          raw: Map<String, dynamic>.from(databuff[i]),
           NO: '${i + 1}',
           Item: _NullCheck(databuff[i]['ItemID']),
           PartNO: _NullCheck(databuff[i]['PartNumber']),
@@ -220,16 +229,35 @@ class CsvExport_Bloc extends Bloc<CsvExport_Event, List<YMDDATAmodel>> {
     } else {
       print("NO SERVICE");
     }
-    ExpCSV(output);
+    final saved = await downloadStageCsv(MesLines.autoSn, 'DATA ${INDreportVAR.selectedDate}.csv', [
+      for (final bar in output)
+        StageCsvBar(
+          no: bar.NO,
+          item: bar.Item,
+          partNo: bar.PartNO,
+          partName: bar.PartName,
+          qty: bar.QTY,
+          loadingTime: bar.LoadingTime01,
+          row: bar.raw,
+        ),
+    ]);
+    if (!saved) {
+      BlocProvider.of<BlocNotification>(contextGB).UpdateNotification(
+          "", "Cannot read the tank list from MES", enumNotificationlist.Error);
+    }
     emit(output);
   }
 
   Future<void> _CsvExportGet_Function_R(
       List<YMDDATAmodel> toAdd, Emitter<List<YMDDATAmodel>> emit) async {
-    final response = await Dio().post(
-      server + "selectedDate",
-      data: {"date": INDreportVAR.selectedDate},
-    );
+    final response = await MesRepository.fetchWideRows(
+        MesLines.autoSn,
+        date: INDreportVAR.selectedDate);
+    if (response.statusCode != 200) {
+      BlocProvider.of<BlocNotification>(contextGB).UpdateNotification(
+          "", "Cannot load data from MES", enumNotificationlist.Error);
+      return;
+    }
 
     // final response = await http.post(Uri.parse(server + "getcsvdata"), body: {
     //   "date": selectedDate.toString()
@@ -248,6 +276,7 @@ class CsvExport_Bloc extends Bloc<CsvExport_Event, List<YMDDATAmodel>> {
       for (var i = 0; i < databuff.length; i++) {
         //
         output.add(YMDDATAmodel(
+          raw: Map<String, dynamic>.from(databuff[i]),
           NO: '${i + 1}',
           Item: _NullCheck(databuff[i]['ItemID']),
           PartNO: _NullCheck(databuff[i]['PartNumber']),
@@ -711,9 +740,7 @@ ExpCSV(List<YMDDATAmodel> data) {
   }
   String datetada = "${selectedDate.toLocal()}".split(' ')[0];
   String csv = const ListToCsvConverter().convert(rows);
-  AnchorElement(href: "data:text/plain;charset=utf-8,$csv")
-    ..setAttribute("download", "DATA ${INDreportVAR.selectedDate}.csv")
-    ..click();
+  downloadCsv("DATA ${INDreportVAR.selectedDate}.csv", csv);
 }
 
 String _daycon(String input) {

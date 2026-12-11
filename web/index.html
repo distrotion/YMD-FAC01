@@ -18,18 +18,18 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="Plating line monitor and reports, factory 01">
 
   <!-- iOS meta tags & icons -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="datamonitor01">
+  <meta name="apple-mobile-web-app-title" content="Yamato Fac01">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>datamonitor01</title>
+  <title>Yamato Denki Fac01</title>
   <link rel="manifest" href="manifest.json">
 
   <script>
@@ -40,6 +40,84 @@
   <script src="flutter.js" defer></script>
 </head>
 <body>
+  <!--
+    New-version check, outside Flutter so it still works if the app hangs.
+    version.json is fetched with a ?ts= query: the Flutter service worker keys its cache without
+    the query, so this always reaches the server. On page open a new version purges the caches
+    and reloads quietly (nothing typed yet). While the page stays open it only shows a tap-to-update
+    bar, so typed data is never lost. Bump the version in pubspec.yaml on every deploy.
+  -->
+  <script>
+    (function () {
+      var SEEN_KEY = 'appVersionSeen';
+
+      function versionOf(data) {
+        if (!data || !data.version) return null;
+        return data.build_number ? data.version + '+' + data.build_number : String(data.version);
+      }
+
+      function showUpdateBanner(onTap) {
+        if (document.getElementById('app-update-banner')) return;
+        var bar = document.createElement('div');
+        bar.id = 'app-update-banner';
+        bar.setAttribute('role', 'button');
+        bar.textContent = 'มีเวอร์ชันใหม่ · แตะเพื่ออัปเดต';
+        bar.style.cssText = [
+          'position:fixed', 'top:16px', 'left:50%', 'transform:translateX(-50%)',
+          'z-index:2147483647', 'background:#16a34a', 'color:#fff',
+          'padding:14px 28px', 'border-radius:12px', 'font-family:Sarabun,sans-serif',
+          'font-size:18px', 'font-weight:600', 'cursor:pointer', 'user-select:none',
+          'box-shadow:0 4px 12px rgba(0,0,0,.25)'
+        ].join(';');
+        bar.addEventListener('click', onTap);
+        document.body.appendChild(bar);
+      }
+
+      function purgeAndReload(latest) {
+        // Written first, so a server that still sends the old build cannot cause a reload loop.
+        try { localStorage.setItem(SEEN_KEY, latest); } catch (e) {}
+        var jobs = [];
+        if (window.caches) {
+          jobs.push(caches.keys().then(function (keys) {
+            return Promise.all(keys.map(function (key) { return caches.delete(key); }));
+          }));
+        }
+        if (navigator.serviceWorker) {
+          jobs.push(navigator.serviceWorker.getRegistrations().then(function (registrations) {
+            return Promise.all(registrations.map(function (r) { return r.unregister(); }));
+          }));
+        }
+        Promise.all(jobs).catch(function () {}).then(function () {
+          window.location.reload();
+        });
+      }
+
+      function check(isFirstLoad) {
+        fetch('version.json?ts=' + Date.now(), { cache: 'no-store' })
+          .then(function (response) { return response.ok ? response.json() : null; })
+          .then(function (data) {
+            var latest = versionOf(data);
+            if (!latest) return;
+            var seen = null;
+            try { seen = localStorage.getItem(SEEN_KEY); } catch (e) {}
+            if (seen === null) {
+              try { localStorage.setItem(SEEN_KEY, latest); } catch (e) {}
+              return;
+            }
+            if (seen === latest) return;
+            if (isFirstLoad) {
+              purgeAndReload(latest);
+            } else {
+              showUpdateBanner(function () { purgeAndReload(latest); });
+            }
+          })
+          .catch(function () {});
+      }
+
+      check(true);
+      setInterval(function () { check(false); }, 60000);
+    })();
+  </script>
   <script>
     window.addEventListener('load', function(ev) {
       // Download main.dart.js

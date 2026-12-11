@@ -51,7 +51,7 @@ class LoginPageWidget extends StatelessWidget {
                   //       contentPadding: EdgeInsets.all(8),
                   //       hintText: 'TPK ID',
                   //       hintStyle: TextStyle(
-                  //         fontFamily: 'Mitr',
+                  //         fontFamily: 'Sarabun',
                   //         color: Color(0xffb2b2b2),
                   //         fontSize: 14,
                   //         fontWeight: FontWeight.w300,
@@ -81,7 +81,7 @@ class LoginPageWidget extends StatelessWidget {
                   //       contentPadding: EdgeInsets.all(8),
                   //       hintText: 'Password',
                   //       hintStyle: TextStyle(
-                  //         fontFamily: 'Mitr',
+                  //         fontFamily: 'Sarabun',
                   //         color: Color(0xffb2b2b2),
                   //         fontSize: 14,
                   //         fontWeight: FontWeight.w300,
@@ -137,7 +137,7 @@ class _LoginSignin extends StatelessWidget {
             child: Text(
               "Sign IN",
               style: TextStyle(
-                fontFamily: 'Mitr',
+                fontFamily: 'Sarabun',
                 color: Colors.black,
                 fontSize: 14,
                 fontWeight: FontWeight.w300,

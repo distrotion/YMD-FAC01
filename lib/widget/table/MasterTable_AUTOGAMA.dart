@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../styles/plating_theme.dart';
+
 import 'tablebox.dart';
 
 class MasterTable_AUTOGAMA extends StatelessWidget {
@@ -8,7 +10,7 @@ class MasterTable_AUTOGAMA extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.grey.shade500,
+      color: PlatingColors.ink,
       child: Row(
         children: [
           Row(
@@ -398,49 +400,61 @@ class MasterTable_AUTOGAMA extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                width: 120,
+                width: 200,
                 child: Column(
                   children: [
-                    rowbox_type1(
+                    rowbox_type2(
                       Head: "29BrightNickel1",
-                      text01: "Temp",
-                      text02: "Time",
+                      text01: "Volt",
+                      text02: "Amp",
+                      text03: "Temp",
+                      text04: "Rpm",
+                      text05: "Time",
                     ),
                   ],
                 ),
               ),
               SizedBox(
-                width: 120,
+                width: 200,
                 child: Column(
                   children: [
-                    rowbox_type1(
+                    rowbox_type2(
                       Head: "30BrightNickel2",
-                      text01: "Temp",
-                      text02: "Time",
+                      text01: "Volt",
+                      text02: "Amp",
+                      text03: "Temp",
+                      text04: "Rpm",
+                      text05: "Time",
                     ),
                   ],
                 ),
               ),
               SizedBox(
-                width: 120,
+                width: 200,
                 child: Column(
                   children: [
-                    rowbox_type1(
+                    rowbox_type2(
                       Head: "31BrightNickel3",
-                      text01: "Temp",
-                      text02: "Time",
+                      text01: "Volt",
+                      text02: "Amp",
+                      text03: "Temp",
+                      text04: "Rpm",
+                      text05: "Time",
                     ),
                   ],
                 ),
               ),
               SizedBox(
-                width: 120,
+                width: 200,
                 child: Column(
                   children: [
-                    rowbox_type1(
+                    rowbox_type2(
                       Head: "32BrightNickel4",
-                      text01: "Temp",
-                      text02: "Time",
+                      text01: "Volt",
+                      text02: "Amp",
+                      text03: "Temp",
+                      text04: "Rpm",
+                      text05: "Time",
                     ),
                   ],
                 ),
@@ -482,25 +496,31 @@ class MasterTable_AUTOGAMA extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                width: 120,
+                width: 200,
                 child: Column(
                   children: [
-                    rowbox_type1(
+                    rowbox_type2(
                       Head: "36Nickel-Tin1",
-                      text01: "Temp",
-                      text02: "Time",
+                      text01: "Volt",
+                      text02: "Amp",
+                      text03: "Temp",
+                      text04: "Rpm",
+                      text05: "Time",
                     ),
                   ],
                 ),
               ),
               SizedBox(
-                width: 120,
+                width: 200,
                 child: Column(
                   children: [
-                    rowbox_type1(
+                    rowbox_type2(
                       Head: "37Nickel-Tin2",
-                      text01: "Temp",
-                      text02: "Time",
+                      text01: "Volt",
+                      text02: "Amp",
+                      text03: "Temp",
+                      text04: "Rpm",
+                      text05: "Time",
                     ),
                   ],
                 ),
@@ -859,6 +879,7 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
     this.TANK50Rpm,
     this.nint,
     this.SetParName,
+    this.SetQty,
   });
   String? NO;
   String? Item;
@@ -1126,10 +1147,13 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
 
   Function(String)? SetParName;
 
+  /// Opens the QTY popup for the bar with this item id.
+  Function(String)? SetQty;
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: (nint ?? 0) % 2 == 0 ? Colors.white : Colors.grey.shade300,
+      color: (nint ?? 0) % 2 == 0 ? Colors.white : PlatingColors.rowAlt,
       child: Row(
         children: [
           Row(
@@ -1164,31 +1188,20 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   ],
                 ),
               ),
-              InkWell(
-                onTap: () {
-                  if (SetParName != null) {
-                    SetParName!(Item ?? '');
-                  }
-                },
-                child: SizedBox(
-                  width: 120,
-                  child: Column(
-                    children: [
-                      rowbox_type0_data(
-                        Head: PartName,
-                      ),
-                    ],
-                  ),
+              SizedBox(
+                width: 120,
+                child: rowbox_type0_edit(
+                  Head: PartName,
+                  hint: 'Click to change the program no.',
+                  onTap: SetParName == null ? null : () => SetParName!(Item ?? ''),
                 ),
               ),
               SizedBox(
                 width: 120,
-                child: Column(
-                  children: [
-                    rowbox_type0_data(
-                      Head: QTY,
-                    ),
-                  ],
+                child: rowbox_type0_edit(
+                  Head: QTY,
+                  hint: 'Click to change the QTY',
+                  onTap: SetQty == null ? null : () => SetQty!(Item ?? ''),
                 ),
               ),
               SizedBox(
@@ -1207,8 +1220,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "02AcidWash1",
-                      text01: TANK02Time,
-                      text02: TANK02Temp,
+                      text01: TANK02Temp,
+                      text02: TANK02Time,
                     ),
                   ],
                 ),
@@ -1219,8 +1232,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "03AcidWash1",
-                      text01: TANK03Time,
-                      text02: TANK03Temp,
+                      text01: TANK03Temp,
+                      text02: TANK03Time,
                     ),
                   ],
                 ),
@@ -1231,8 +1244,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "04Shower",
-                      text01: TANK04Time,
-                      text02: TANK04Temp,
+                      text01: TANK04Temp,
+                      text02: TANK04Time,
                     ),
                   ],
                 ),
@@ -1243,8 +1256,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "05WaterRinse",
-                      text01: TANK05Time,
-                      text02: TANK05Temp,
+                      text01: TANK05Temp,
+                      text02: TANK05Time,
                     ),
                   ],
                 ),
@@ -1255,8 +1268,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "06ChemicalPolishing1",
-                      text01: TANK06Time,
-                      text02: TANK06Temp,
+                      text01: TANK06Temp,
+                      text02: TANK06Time,
                     ),
                   ],
                 ),
@@ -1267,8 +1280,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "07WaterRinse1",
-                      text01: TANK07Time,
-                      text02: TANK07Temp,
+                      text01: TANK07Temp,
+                      text02: TANK07Time,
                     ),
                   ],
                 ),
@@ -1279,8 +1292,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "08WaterRinse2",
-                      text01: TANK08Time,
-                      text02: TANK08Temp,
+                      text01: TANK08Temp,
+                      text02: TANK08Time,
                     ),
                   ],
                 ),
@@ -1291,8 +1304,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "09ChemicalPolishing1",
-                      text01: TANK09Time,
-                      text02: TANK09Temp,
+                      text01: TANK09Temp,
+                      text02: TANK09Time,
                     ),
                   ],
                 ),
@@ -1303,8 +1316,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "10Neutralization1",
-                      text01: TANK10Time,
-                      text02: TANK10Temp,
+                      text01: TANK10Temp,
+                      text02: TANK10Time,
                     ),
                   ],
                 ),
@@ -1315,8 +1328,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "11Neutralization2",
-                      text01: TANK11Time,
-                      text02: TANK11Temp,
+                      text01: TANK11Temp,
+                      text02: TANK11Time,
                     ),
                   ],
                 ),
@@ -1327,8 +1340,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "12WaterRinse1",
-                      text01: TANK12Time,
-                      text02: TANK12Temp,
+                      text01: TANK12Temp,
+                      text02: TANK12Time,
                     ),
                   ],
                 ),
@@ -1339,8 +1352,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "13WaterRinse2",
-                      text01: TANK13Time,
-                      text02: TANK13Temp,
+                      text01: TANK13Temp,
+                      text02: TANK13Time,
                     ),
                   ],
                 ),
@@ -1351,8 +1364,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "14Active1",
-                      text01: TANK14Time,
-                      text02: TANK14Temp,
+                      text01: TANK14Temp,
+                      text02: TANK14Time,
                     ),
                   ],
                 ),
@@ -1363,8 +1376,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "15WaterRinse1",
-                      text01: TANK15Time,
-                      text02: TANK15Temp,
+                      text01: TANK15Temp,
+                      text02: TANK15Time,
                     ),
                   ],
                 ),
@@ -1375,8 +1388,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "16WaterRinse1",
-                      text01: TANK16Time,
-                      text02: TANK16Temp,
+                      text01: TANK16Temp,
+                      text02: TANK16Time,
                     ),
                   ],
                 ),
@@ -1387,8 +1400,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "17E'lessNiA1",
-                      text01: TANK17Time,
-                      text02: TANK17Temp,
+                      text01: TANK17Temp,
+                      text02: TANK17Time,
                     ),
                   ],
                 ),
@@ -1399,8 +1412,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "18E'lessNiA2",
-                      text01: TANK18Time,
-                      text02: TANK18Temp,
+                      text01: TANK18Temp,
+                      text02: TANK18Time,
                     ),
                   ],
                 ),
@@ -1411,8 +1424,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "19E'lessNiA3",
-                      text01: TANK19Time,
-                      text02: TANK19Temp,
+                      text01: TANK19Temp,
+                      text02: TANK19Time,
                     ),
                   ],
                 ),
@@ -1423,8 +1436,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "20E'lessNiA4",
-                      text01: TANK20Time,
-                      text02: TANK20Temp,
+                      text01: TANK20Temp,
+                      text02: TANK20Time,
                     ),
                   ],
                 ),
@@ -1435,8 +1448,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "21E'lessNiB1",
-                      text01: TANK21Time,
-                      text02: TANK21Temp,
+                      text01: TANK21Temp,
+                      text02: TANK21Time,
                     ),
                   ],
                 ),
@@ -1447,8 +1460,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "22E'lessNiB2",
-                      text01: TANK22Time,
-                      text02: TANK22Temp,
+                      text01: TANK22Temp,
+                      text02: TANK22Time,
                     ),
                   ],
                 ),
@@ -1459,8 +1472,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "23E'lessNiB3",
-                      text01: TANK23Time,
-                      text02: TANK23Temp,
+                      text01: TANK23Temp,
+                      text02: TANK23Time,
                     ),
                   ],
                 ),
@@ -1471,8 +1484,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "24E'lessNiB4",
-                      text01: TANK24Time,
-                      text02: TANK24Temp,
+                      text01: TANK24Temp,
+                      text02: TANK24Time,
                     ),
                   ],
                 ),
@@ -1483,8 +1496,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "25WaterRinse1",
-                      text01: TANK25Time,
-                      text02: TANK25Temp,
+                      text01: TANK25Temp,
+                      text02: TANK25Time,
                     ),
                   ],
                 ),
@@ -1495,8 +1508,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "26WaterRinse2",
-                      text01: TANK26Time,
-                      text02: TANK26Temp,
+                      text01: TANK26Temp,
+                      text02: TANK26Time,
                     ),
                   ],
                 ),
@@ -1507,8 +1520,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "27Activation2",
-                      text01: TANK27Time,
-                      text02: TANK27Temp,
+                      text01: TANK27Temp,
+                      text02: TANK27Time,
                     ),
                   ],
                 ),
@@ -1519,56 +1532,68 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "28WaterRinse1",
-                      text01: TANK28Time,
-                      text02: TANK28Temp,
+                      text01: TANK28Temp,
+                      text02: TANK28Time,
                     ),
                   ],
                 ),
               ),
               SizedBox(
-                width: 120,
+                width: 200,
                 child: Column(
                   children: [
-                    rowbox_type1_data(
+                    rowbox_type2_data(
                       Head: "29BrightNickel1",
-                      text01: TANK29Time,
-                      text02: TANK29Temp,
+                      text01: TANK29Volt,
+                      text02: TANK29Amp,
+                      text03: TANK29Temp,
+                      text04: TANK29Rpm,
+                      text05: TANK29Time,
                     ),
                   ],
                 ),
               ),
               SizedBox(
-                width: 120,
+                width: 200,
                 child: Column(
                   children: [
-                    rowbox_type1_data(
+                    rowbox_type2_data(
                       Head: "30BrightNickel2",
-                      text01: TANK30Time,
-                      text02: TANK30Temp,
+                      text01: TANK30Volt,
+                      text02: TANK30Amp,
+                      text03: TANK30Temp,
+                      text04: TANK30Rpm,
+                      text05: TANK30Time,
                     ),
                   ],
                 ),
               ),
               SizedBox(
-                width: 120,
+                width: 200,
                 child: Column(
                   children: [
-                    rowbox_type1_data(
+                    rowbox_type2_data(
                       Head: "31BrightNickel3",
-                      text01: TANK31Time,
-                      text02: TANK31Temp,
+                      text01: TANK31Volt,
+                      text02: TANK31Amp,
+                      text03: TANK31Temp,
+                      text04: TANK31Rpm,
+                      text05: TANK31Time,
                     ),
                   ],
                 ),
               ),
               SizedBox(
-                width: 120,
+                width: 200,
                 child: Column(
                   children: [
-                    rowbox_type1_data(
+                    rowbox_type2_data(
                       Head: "32BrightNickel4",
-                      text01: TANK32Time,
-                      text02: TANK32Temp,
+                      text01: TANK32Volt,
+                      text02: TANK32Amp,
+                      text03: TANK32Temp,
+                      text04: TANK32Rpm,
+                      text05: TANK32Time,
                     ),
                   ],
                 ),
@@ -1579,8 +1604,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "33WaterRinse1",
-                      text01: TANK33Time,
-                      text02: TANK33Temp,
+                      text01: TANK33Temp,
+                      text02: TANK33Time,
                     ),
                   ],
                 ),
@@ -1591,8 +1616,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "34Activation3",
-                      text01: TANK34Time,
-                      text02: TANK34Temp,
+                      text01: TANK34Temp,
+                      text02: TANK34Time,
                     ),
                   ],
                 ),
@@ -1603,32 +1628,38 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "35WaterRinse1",
-                      text01: TANK35Time,
-                      text02: TANK35Temp,
+                      text01: TANK35Temp,
+                      text02: TANK35Time,
                     ),
                   ],
                 ),
               ),
               SizedBox(
-                width: 120,
+                width: 200,
                 child: Column(
                   children: [
-                    rowbox_type1_data(
+                    rowbox_type2_data(
                       Head: "36Nickel-Tin1",
-                      text01: TANK36Time,
-                      text02: TANK36Temp,
+                      text01: TANK36Volt,
+                      text02: TANK36Amp,
+                      text03: TANK36Temp,
+                      text04: TANK36Rpm,
+                      text05: TANK36Time,
                     ),
                   ],
                 ),
               ),
               SizedBox(
-                width: 120,
+                width: 200,
                 child: Column(
                   children: [
-                    rowbox_type1_data(
+                    rowbox_type2_data(
                       Head: "37Nickel-Tin2",
-                      text01: TANK37Time,
-                      text02: TANK37Temp,
+                      text01: TANK37Volt,
+                      text02: TANK37Amp,
+                      text03: TANK37Temp,
+                      text04: TANK37Rpm,
+                      text05: TANK37Time,
                     ),
                   ],
                 ),
@@ -1639,8 +1670,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "38WaterRinse1",
-                      text01: TANK38Time,
-                      text02: TANK38Temp,
+                      text01: TANK38Temp,
+                      text02: TANK38Time,
                     ),
                   ],
                 ),
@@ -1651,8 +1682,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "39WaterRinse2",
-                      text01: TANK39Time,
-                      text02: TANK39Temp,
+                      text01: TANK39Temp,
+                      text02: TANK39Time,
                     ),
                   ],
                 ),
@@ -1663,8 +1694,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "40ChromteTreatment",
-                      text01: TANK40Time,
-                      text02: TANK40Temp,
+                      text01: TANK40Temp,
+                      text02: TANK40Time,
                     ),
                   ],
                 ),
@@ -1675,8 +1706,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "41ShowerSpray",
-                      text01: TANK41Time,
-                      text02: TANK41Temp,
+                      text01: TANK41Temp,
+                      text02: TANK41Time,
                     ),
                   ],
                 ),
@@ -1687,8 +1718,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "42WaterRinse1",
-                      text01: TANK42Time,
-                      text02: TANK42Temp,
+                      text01: TANK42Temp,
+                      text02: TANK42Time,
                     ),
                   ],
                 ),
@@ -1699,8 +1730,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "43RoWaterRinse1",
-                      text01: TANK43Time,
-                      text02: TANK43Temp,
+                      text01: TANK43Temp,
+                      text02: TANK43Time,
                     ),
                   ],
                 ),
@@ -1711,8 +1742,8 @@ class MasterTable_AUTOGAMADATA extends StatelessWidget {
                   children: [
                     rowbox_type1_data(
                       Head: "44RoWaterRinse2",
-                      text01: TANK44Time,
-                      text02: TANK44Temp,
+                      text01: TANK44Temp,
+                      text02: TANK44Time,
                     ),
                   ],
                 ),
