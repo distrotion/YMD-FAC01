@@ -3,39 +3,57 @@ class AppConfig {
   static const String _mesUrlOverride = String.fromEnvironment('MES_URL');
   static const int mesPort = int.fromEnvironment('MES_PORT', defaultValue: 3012);
 
-  /// Base URL of the KPE MES backend, without a trailing slash.
+  /// Base URL of the KPE MES on one PC ([MesHost]), without a trailing slash.
   ///
-  /// Default when the page is served on port 80/443 (IIS): the page's own origin. IIS passes a
-  /// short list of `/api` paths on to MES (see web/web.config), so other PCs need no MES port open.
-  /// Any other port (a dev server): the page's host on [mesPort].
-  /// Override at build time with `--dart-define=MES_URL=http://host:port`.
-  static String get mesBaseUrl {
+  /// Served on port 80/443 (IIS): `<page origin>/mes/<host>`. Each IIS passes a short list of
+  /// MES paths on to the MES of that PC (see web/web.config), so the browser only ever talks to
+  /// the IIS it opened, and the same build works on every PC.
+  /// Any other port (a dev server): the page's host on [mesPort], whatever the host.
+  /// `--dart-define=MES_URL=http://<an IIS>` makes a dev build read through that IIS.
+  static String mesUrl(String host) {
     if (_mesUrlOverride.isNotEmpty) {
-      return _mesUrlOverride.endsWith('/')
+      final base = _mesUrlOverride.endsWith('/')
           ? _mesUrlOverride.substring(0, _mesUrlOverride.length - 1)
           : _mesUrlOverride;
+      return '$base/mes/$host';
     }
     final page = Uri.base;
-    final servedByIis = page.hasAuthority && (page.scheme == 'http' || page.scheme == 'https') &&
+    final servedByIis = page.hasAuthority &&
+        (page.scheme == 'http' || page.scheme == 'https') &&
         page.port == (page.scheme == 'https' ? 443 : 80);
-    if (servedByIis) return page.origin;
-    final host = page.host.isEmpty ? 'localhost' : page.host;
-    return 'http://$host:$mesPort';
+    if (servedByIis) return '${page.origin}/mes/$host';
+    final pageHost = page.host.isEmpty ? 'localhost' : page.host;
+    return 'http://$pageHost:$mesPort';
   }
+}
+
+/// PCs that run a KPE MES. The name is the path prefix `/mes/<name>` every IIS proxies.
+class MesHost {
+  static const String pc3 = 'pc3';
+  static const String pc4 = 'pc4';
 }
 
 /// One production line as the MES Line Recorder knows it.
 class MesLineSpec {
   const MesLineSpec(
       {required this.line,
+      required this.label,
+      required this.host,
       this.rawScale = const {},
       this.device = '',
       this.robotCount = 0,
       this.hasPlcPart = false,
-      this.showProgramNo = true});
+      this.showProgramNo = true,
+      this.hasTrend = false});
 
-  /// Line id in MES (`/api/line-recorder/jobs?line=`).
+  /// Line id in MES (`/api/line-recorder/jobs?line=`), also the `?tv=` value.
   final String line;
+
+  /// Name shown in the menu and page titles.
+  final String label;
+
+  /// PC whose MES records this line ([MesHost]).
+  final String host;
 
   /// MES device of the line PLC. Its tags `CRANE_POS_1..robotCount` hold the stage number each
   /// lifting robot is at (PLC D102, D202, ...).
@@ -43,7 +61,7 @@ class MesLineSpec {
   final int robotCount;
 
   /// Multiplier per value key that turns the MES engineering value back into the raw integer
-  /// the old API returned. The old pages of that line divide it again before showing it.
+  /// the old API returned. The tables divide it again before showing it.
   final Map<String, int> rawScale;
 
   /// MES looks up each bar's Part No / Part Name in the PLC for this line.
@@ -51,21 +69,62 @@ class MesLineSpec {
 
   /// The hand-typed Program no. (MES header `PartName`) appears in tables and exports.
   final bool showProgramNo;
+
+  /// MES records datalog groups `<LINE>-<KIND>` for the Graph page.
+  final bool hasTrend;
+
+  String get mesUrl => AppConfig.mesUrl(host);
 }
 
 class MesLines {
   /// AUTO SN pages divide temperature and voltage by 10 themselves.
-  static const MesLineSpec autoSn =
-      MesLineSpec(
+  static const MesLineSpec autoSn = MesLineSpec(
       line: 'AUTOTIN',
+      label: 'AUTO SN',
+      host: MesHost.pc3,
       rawScale: {'temp': 10, 'volt': 10},
       device: 'AUTOTIN',
       robotCount: 5,
       hasPlcPart: true,
-      showProgramNo: false);
+      showProgramNo: false,
+      hasTrend: true);
 
   /// AUTO GAMA pages show every value as received.
-  static const MesLineSpec autoGama =
-      MesLineSpec(
-      line: 'GAMA', device: 'GAMA', robotCount: 5, hasPlcPart: true, showProgramNo: false);
+  static const MesLineSpec autoGama = MesLineSpec(
+      line: 'GAMA',
+      label: 'AUTO GAMA',
+      host: MesHost.pc3,
+      device: 'GAMA',
+      robotCount: 5,
+      hasPlcPart: true,
+      showProgramNo: false,
+      hasTrend: true);
+
+  /// MES on pc4 stores temperature and voltage x0.1, like AUTO SN. Amp scale is not confirmed,
+  /// so it is shown as recorded.
+  static const MesLineSpec autoCu = MesLineSpec(
+      line: 'AUTOCU',
+      label: 'AUTO CU',
+      host: MesHost.pc4,
+      rawScale: {'temp': 10, 'volt': 10},
+      device: 'AUTOCU',
+      robotCount: 5,
+      hasPlcPart: true,
+      showProgramNo: false,
+      hasTrend: true);
+
+  /// Times only; Program no. and QTY are typed by hand, as before.
+  static const MesLineSpec peeling02 = MesLineSpec(
+      line: 'PEELING02', label: 'PEELING02', host: MesHost.pc4, device: 'PEELING02', robotCount: 1);
+
+  static const List<MesLineSpec> all = [autoSn, autoGama, autoCu, peeling02];
+
+  /// Line for a `?tv=` value, any letter case; null when no line has that id.
+  static MesLineSpec? byLine(String line) {
+    final wanted = line.trim().toUpperCase();
+    for (final spec in all) {
+      if (spec.line == wanted) return spec;
+    }
+    return null;
+  }
 }

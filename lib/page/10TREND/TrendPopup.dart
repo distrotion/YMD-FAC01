@@ -1,5 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+
+import '../../config/app_config.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
@@ -14,7 +16,7 @@ import 'Trendvar.dart';
 /// the arrows) to go back in time, or pick a whole day.
 Future<void> showTrendPopup(
   BuildContext context, {
-  required String lineName,
+  required MesLineSpec line,
   required TrendLog log,
   required Color color,
   required int fromMs,
@@ -24,15 +26,15 @@ Future<void> showTrendPopup(
     context: context,
     barrierColor: const Color(0x99091526),
     builder: (_) => BlocProvider(
-      create: (_) => TrendWindowCubit(logId: log.id, fromMs: fromMs, toMs: toMs),
-      child: _TrendPopup(lineName: lineName, log: log, color: color),
+      create: (_) => TrendWindowCubit(spec: line, logId: log.id, fromMs: fromMs, toMs: toMs),
+      child: _TrendPopup(line: line, log: log, color: color),
     ),
   );
 }
 
 class _TrendPopup extends StatefulWidget {
-  const _TrendPopup({required this.lineName, required this.log, required this.color});
-  final String lineName;
+  const _TrendPopup({required this.line, required this.log, required this.color});
+  final MesLineSpec line;
   final TrendLog log;
   final Color color;
 
@@ -109,7 +111,7 @@ class _TrendPopupState extends State<_TrendPopup> {
                   overflow: TextOverflow.ellipsis),
               Text(
                 [
-                  '${widget.lineName} · ${TrendVAR.titleOf(widget.log.kind)}',
+                  '${widget.line.line} · ${TrendVAR.titleOf(widget.log.kind)}',
                   if (summary != null) summary,
                 ].join('   '),
                 style: PlatingText.body,
@@ -283,7 +285,7 @@ class _TrendPopupState extends State<_TrendPopup> {
   String _fileStem(TrendWindowState state) {
     final from = DateFormat('yyyyMMdd-HHmm').format(DateTime.fromMillisecondsSinceEpoch(state.fromMs));
     final to = DateFormat('yyyyMMdd-HHmm').format(DateTime.fromMillisecondsSinceEpoch(state.toMs));
-    return '${fileNamePart(widget.lineName)}_${fileNamePart(widget.log.title)}_${from}_$to';
+    return '${fileNamePart(widget.line.line)}_${fileNamePart(widget.log.title)}_${from}_$to';
   }
 }
 

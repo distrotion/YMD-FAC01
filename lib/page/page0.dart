@@ -1,3 +1,4 @@
+import '../widget/common/ComLineLinkChip.dart';
 import 'package:flutter/material.dart';
 
 import '../data/global.dart';
@@ -40,7 +41,7 @@ class Page0Body extends StatelessWidget {
                     style: PlatingText.pageTitle.copyWith(fontSize: 28)),
                 const SizedBox(height: 6),
                 Text(
-                    'Pick a line and what you want to see. Live data comes from KPE MES on this PC.',
+                    'Pick a line and what you want to see. Live data comes from KPE MES on pc3 and pc4.',
                     style: PlatingText.body.copyWith(fontSize: 15)),
                 const SizedBox(height: 28),
                 Wrap(
@@ -81,6 +82,8 @@ class _LineCard extends StatelessWidget {
               Container(width: 4, height: 22, color: PlatingColors.robot),
               const SizedBox(width: 10),
               Text(line.name, style: PlatingText.pageTitle.copyWith(fontSize: 20)),
+              const Spacer(),
+              ComLineLinkChip(spec: line.spec),
             ],
           ),
           const SizedBox(height: 18),

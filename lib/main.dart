@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 //--------------------------------------
 
 import 'bloc/Observe/appBlocObserver.dart';
+import 'bloc/Cubit/LineLinkCubit.dart';
 import 'bloc/Cubit/Rebuild.dart';
 import 'mainBody.dart';
 import 'page/09LINEMONITOR/LineMonitormain.dart';
@@ -28,6 +29,8 @@ class MyApp extends StatelessWidget {
         create: (BuildContext context) =>
             BlocPageRebuild(), //For rebuild only page inside without app bar/left menu
       ),
+      // above the login gate and the TV view, so every screen shows the same PLC status
+      BlocProvider<LineLinkCubit>(create: (_) => LineLinkCubit()),
     ], child: const MainContext());
   }
 }
@@ -49,7 +52,7 @@ class MainContext extends StatelessWidget {
             scaffoldBackgroundColor: PlatingColors.floor,
           ),
           debugShowCheckedModeBanner: false,
-          // `?tv=AUTOTIN` / `?tv=GAMA`: the line monitor alone, for a wall screen
+          // `?tv=<LINE>` (AUTOTIN, GAMA, AUTOCU, PEELING02): the line monitor alone, for a wall screen
           home: _tvLine == null ? const MainBlocRebuild() : LineMonitorTvScreen(line: _tvLine!),
         );
       },

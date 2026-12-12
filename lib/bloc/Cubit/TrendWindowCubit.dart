@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../config/app_config.dart';
 import '../../data/mes_repository.dart';
 import '../../model/trend.dart';
 
@@ -33,11 +34,12 @@ class TrendWindowState {
 }
 
 class TrendWindowCubit extends Cubit<TrendWindowState> {
-  TrendWindowCubit({required this.logId, required int fromMs, required int toMs})
+  TrendWindowCubit({required this.spec, required this.logId, required int fromMs, required int toMs})
       : super(TrendWindowState(fromMs: fromMs, toMs: toMs)) {
     _load();
   }
 
+  final MesLineSpec spec;
   final String logId;
 
   /// Counts reads so a slow old reply cannot overwrite a newer window.
@@ -75,7 +77,7 @@ class TrendWindowCubit extends Cubit<TrendWindowState> {
   Future<void> _load() async {
     final requestNumber = ++_requestNumber;
     emit(state.copyWith(loading: true));
-    final data = await MesRepository.fetchTrend(logId, state.fromMs, state.toMs);
+    final data = await MesRepository.fetchTrend(spec, logId, state.fromMs, state.toMs);
     if (isClosed || requestNumber != _requestNumber) return;
     if (data == null) {
       emit(state.copyWith(loading: false, online: false));

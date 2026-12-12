@@ -31,7 +31,7 @@ class TrendPage extends StatelessWidget {
       child: BlocBuilder<Trend_Bloc, TrendState>(
         builder: (context, state) {
           return TrendBody(
-              state: state, title: title, pageNumber: pageNumber, lineName: spec.line);
+              state: state, title: title, pageNumber: pageNumber, line: spec);
         },
       ),
     );
@@ -44,11 +44,11 @@ class TrendBody extends StatefulWidget {
     required this.state,
     required this.title,
     required this.pageNumber,
-    required this.lineName,
+    required this.line,
   }) : super(key: key);
 
   final TrendState state;
-  final String lineName;
+  final MesLineSpec line;
   final String title;
   final int pageNumber;
 
@@ -116,7 +116,7 @@ class _TrendBodyState extends State<TrendBody> {
                           width: chartWidth,
                           height: TrendVAR.chartHeight,
                           child: _ChannelPanel(
-                            lineName: widget.lineName,
+                            line: widget.line,
                             log: logs[index],
                             data: state.dataByLog[logs[index].id],
                             color: PlatingColors.seriesColor(index, logs.length),
@@ -192,7 +192,7 @@ class _NoLogNotice extends StatelessWidget {
     if (!state.loaded) {
       text = 'Reading from MES.';
     } else if (!state.online) {
-      text = 'MES did not answer. Check that KPE MES is running on this PC, then open this page again.';
+      text = 'MES did not answer. Check that KPE MES is running on the PC that records this line, then open this page again.';
     } else {
       text = 'MES does not record temperature, current or voltage over time for this line yet.';
     }
@@ -287,13 +287,13 @@ class _ChoicePill extends StatelessWidget {
 /// A click on the chart opens it large; the two buttons save it as a picture or a CSV file.
 class _ChannelPanel extends StatefulWidget {
   const _ChannelPanel({
-    required this.lineName,
+    required this.line,
     required this.log,
     required this.data,
     required this.color,
     required this.loading,
   });
-  final String lineName;
+  final MesLineSpec line;
   final TrendLog log;
   final TrendData? data;
   final Color color;
@@ -318,7 +318,7 @@ class _ChannelPanelState extends State<_ChannelPanel> {
         ? stamp.format(DateTime.now())
         : '${stamp.format(DateTime.fromMillisecondsSinceEpoch(data.fromMs))}_'
             '${stamp.format(DateTime.fromMillisecondsSinceEpoch(data.toMs))}';
-    return '${fileNamePart(widget.lineName)}_${fileNamePart(widget.log.title)}_$range';
+    return '${fileNamePart(widget.line.line)}_${fileNamePart(widget.log.title)}_$range';
   }
 
   void _openPopup() {
@@ -326,7 +326,7 @@ class _ChannelPanelState extends State<_ChannelPanel> {
     final data = widget.data;
     showTrendPopup(
       context,
-      lineName: widget.lineName,
+      line: widget.line,
       log: widget.log,
       color: widget.color,
       fromMs: data?.fromMs ?? now - 8 * 3600 * 1000,

@@ -11,6 +11,7 @@ import '../../config/app_config.dart';
 import '../../data/global.dart';
 import '../../model/line_monitor.dart';
 import '../../styles/plating_theme.dart';
+import '../../widget/common/ComLineLinkChip.dart';
 import 'LineMonitorvar.dart';
 
 /// Live view of one line: every stage as a tank in process order, the bar in each tank, and the
@@ -50,14 +51,15 @@ class LineMonitorTvScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gama = line.toUpperCase() == MesLines.autoGama.line;
+    final spec = MesLines.byLine(line);
     return Scaffold(
       backgroundColor: PlatingColors.floor,
-      body: LineMonitorPage(
-        spec: gama ? MesLines.autoGama : MesLines.autoSn,
-        title: gama ? 'AUTO GAMA' : 'AUTO SN',
-        tv: true,
-      ),
+      body: spec == null
+          ? Center(
+              child: Text(
+                  'No line "$line". Use ?tv= with one of: ${MesLines.all.map((s) => s.line).join(', ')}',
+                  style: PlatingText.body))
+          : LineMonitorPage(spec: spec, title: spec.label, tv: true),
     );
   }
 }
@@ -125,6 +127,7 @@ class _LineMonitorBodyState extends State<LineMonitorBody> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _MonitorHeader(
+            spec: widget.spec,
             title: widget.tv ? widget.title : '${widget.title} line monitor',
             state: widget.state,
             now: _now,
@@ -177,12 +180,14 @@ class _LineMonitorBodyState extends State<LineMonitorBody> {
 
 class _MonitorHeader extends StatelessWidget {
   const _MonitorHeader({
+    required this.spec,
     required this.title,
     required this.state,
     required this.now,
     required this.tv,
     required this.onOpenTv,
   });
+  final MesLineSpec spec;
   final String title;
   final LineMonitorState state;
   final DateTime now;
@@ -230,6 +235,8 @@ class _MonitorHeader extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(width: 10),
+        ComLineLinkChip(spec: spec, large: tv),
         const Spacer(),
         if (tv)
           Text(DateFormat('HH:mm:ss').format(now),
@@ -327,7 +334,7 @@ class _EmptyNotice extends StatelessWidget {
       padding: const EdgeInsets.only(top: 40),
       child: Text(
         loaded
-            ? 'MES did not answer. Check that KPE MES is running on this PC; this page retries by itself.'
+            ? 'MES did not answer. Check that KPE MES is running on the PC that records this line; this page retries by itself.'
             : 'Reading the line from MES.',
         style: PlatingText.body.copyWith(fontSize: 15),
       ),

@@ -67,7 +67,7 @@ class _MainMenuState extends State<MainMenu> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Data from KPE MES on this PC',
+                  Text('Data from KPE MES on pc3 and pc4',
                       style: PlatingText.body.copyWith(color: Colors.white38, fontSize: 12)),
                   const SizedBox(height: 12),
                   const ComPoweredByKpe(onDark: true),

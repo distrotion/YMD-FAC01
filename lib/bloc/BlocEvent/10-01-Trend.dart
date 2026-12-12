@@ -133,7 +133,7 @@ class Trend_Bloc extends Bloc<Trend_Event, TrendState> {
     for (int start = 0; start < logs.length; start += _parallelRequests) {
       final batch = logs.skip(start).take(_parallelRequests).toList();
       final results =
-          await Future.wait(batch.map((log) => MesRepository.fetchTrend(log.id, fromMs, toMs)));
+          await Future.wait(batch.map((log) => MesRepository.fetchTrend(spec, log.id, fromMs, toMs)));
       if (requestNumber != _requestNumber) return;
       for (int index = 0; index < batch.length; index++) {
         final data = results[index];
