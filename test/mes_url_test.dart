@@ -7,13 +7,12 @@ void main() {
     expect(AppConfig.mesUrlFor(Uri.parse('http://192.168.2.84:8080/?tv=GAMA'), 'pc3'),
         'http://192.168.2.84:8080/mes/pc3');
     expect(AppConfig.mesUrlFor(Uri.parse('https://fac01.example/'), 'pc3'), 'https://fac01.example/mes/pc3');
-    // pc3's own browser opening its IIS
-    expect(AppConfig.mesUrlFor(Uri.parse('http://localhost/'), 'pc4'), 'http://localhost/mes/pc4');
   });
 
-  test('a localhost dev server reads the local MES directly', () {
-    expect(AppConfig.mesUrlFor(Uri.parse('http://localhost:5000/'), 'pc4'), 'http://localhost:3012');
-    expect(AppConfig.mesUrlFor(Uri.parse('http://127.0.0.1:8080/'), 'pc3'), 'http://127.0.0.1:3012');
+  test('opened as localhost on the PC itself, any port, it still goes through that IIS', () {
+    expect(AppConfig.mesUrlFor(Uri.parse('http://localhost/'), 'pc4'), 'http://localhost/mes/pc4');
+    expect(AppConfig.mesUrlFor(Uri.parse('http://localhost:8080/?tv=AUTOCU'), 'pc3'),
+        'http://localhost:8080/mes/pc3');
   });
 
   test('MES_URL wins over the page address', () {
