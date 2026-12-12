@@ -604,40 +604,16 @@ class _Tank extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        if (occupied) ...[
-                          const SizedBox(height: 4),
-                          // the bar hanging in the tank
-                          Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 2),
-                            padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 1),
-                            decoration: BoxDecoration(
-                              color: PlatingColors.ink,
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(stage.jig!,
-                                  style: PlatingText.jig
-                                      .copyWith(fontSize: jigSize, color: Colors.white)),
-                            ),
+                        if (occupied)
+                          _BarTag(
+                            jig: stage.jig!,
+                            dwell: dwell == null ? null : _clock(dwell!),
+                            values: _values(),
+                            edge: bathColor,
+                            jigSize: jigSize,
+                            smallSize: smallSize,
+                            compact: width < 40,
                           ),
-                          const SizedBox(height: 3),
-                          if (dwell != null)
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(_clock(dwell!),
-                                  style: PlatingText.value.copyWith(fontSize: smallSize + 1)),
-                            ),
-                          for (final line in _valueLines())
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(line,
-                                  style: PlatingText.value.copyWith(
-                                      fontSize: smallSize,
-                                      fontWeight: FontWeight.w600,
-                                      color: PlatingColors.inkSoft)),
-                            ),
-                        ],
                         Expanded(
                           child: Padding(
                             padding: const EdgeInsets.only(top: 6, bottom: 8),
@@ -670,15 +646,118 @@ class _Tank extends StatelessWidget {
     );
   }
 
-  /// One short line per recorded value except the timer: "120A", "2.8V".
-  List<String> _valueLines() {
-    final lines = <String>[];
+  /// Every recorded value except the timer, as number and unit: ("120", "A"), ("2.8", "V").
+  List<(String, String)> _values() {
+    final values = <(String, String)>[];
     for (final field in fields) {
       if (field.key == 'time') continue;
       final value = stage.params[field.key];
       if (value == null) continue;
-      lines.add('${value.toStringAsFixed(field.decimals)}${field.unit}');
+      values.add((value.toStringAsFixed(field.decimals), field.unit));
     }
-    return lines;
+    return values;
+  }
+}
+
+/// The tag of the bar hanging in a tank: its jig number on a dark band, how long it has been
+/// in, then what the PLC reads there. It has its own white face so it reads the same above
+/// or below the liquid surface.
+class _BarTag extends StatelessWidget {
+  const _BarTag({
+    required this.jig,
+    required this.dwell,
+    required this.values,
+    required this.edge,
+    required this.jigSize,
+    required this.smallSize,
+    required this.compact,
+  });
+  final String jig;
+  final String? dwell;
+  final List<(String, String)> values;
+  final Color edge;
+  final double jigSize;
+  final double smallSize;
+
+  /// A narrow tank: no side margin, and "°C" shortened to "°" so the numbers stay readable.
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final side = compact ? 0.0 : 2.0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // the hanger from the rim
+        Center(child: Container(width: 2, height: 5, color: PlatingColors.ink)),
+        Container(
+          margin: EdgeInsets.symmetric(horizontal: side),
+          decoration: BoxDecoration(
+            color: PlatingColors.panel,
+            borderRadius: BorderRadius.circular(compact ? 3 : 4),
+            border: Border.all(color: edge, width: compact ? 1 : 1.5),
+            boxShadow: const [
+              BoxShadow(color: Color(0x2610233F), blurRadius: 4, offset: Offset(0, 1.5)),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                color: PlatingColors.ink,
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(jig,
+                      style: PlatingText.jig.copyWith(fontSize: jigSize, color: Colors.white)),
+                ),
+              ),
+              if (dwell != null)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(side / 2, 3, side / 2, 1),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(dwell!,
+                        style: PlatingText.value.copyWith(
+                            fontSize: smallSize + 1.5,
+                            fontWeight: FontWeight.w800,
+                            color: PlatingColors.ink)),
+                  ),
+                ),
+              if (values.isNotEmpty) ...[
+                Container(
+                  height: 1,
+                  margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+                  color: edge.withOpacity(0.35),
+                ),
+                for (final (number, unit) in values)
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: side / 2, vertical: 0.5),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text.rich(TextSpan(children: [
+                        TextSpan(
+                            text: number,
+                            style: PlatingText.value.copyWith(
+                                fontSize: smallSize,
+                                fontWeight: FontWeight.w700,
+                                color: PlatingColors.ink)),
+                        TextSpan(
+                            text: compact && unit == '°C' ? '°' : unit,
+                            style: PlatingText.value.copyWith(
+                                fontSize: smallSize - 1.5,
+                                fontWeight: FontWeight.w600,
+                                color: PlatingColors.inkSoft)),
+                      ])),
+                    ),
+                  ),
+              ],
+              const SizedBox(height: 3),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
