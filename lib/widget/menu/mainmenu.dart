@@ -17,8 +17,12 @@ class MainMenu extends StatefulWidget {
 }
 
 class _MainMenuState extends State<MainMenu> {
-  /// Lines folded closed by the user. Both lines start open: eight pages fit easily.
-  final Set<String> _folded = {};
+  /// Lines shown open. The menu starts folded, with only the line of the page on screen open
+  /// (four lines of pages do not fit); a tap on a line name opens or closes it.
+  late final Set<String> _open = {
+    for (final line in navLines)
+      if (line.items.any((item) => item.pageNumber == Pagememory)) line.name,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -48,12 +52,12 @@ class _MainMenuState extends State<MainMenu> {
                   for (final line in navLines) ...[
                     _LineHeader(
                       name: line.name,
-                      open: !_folded.contains(line.name),
+                      open: _open.contains(line.name),
                       onTap: () => setState(() {
-                        if (!_folded.remove(line.name)) _folded.add(line.name);
+                        if (!_open.remove(line.name)) _open.add(line.name);
                       }),
                     ),
-                    if (!_folded.contains(line.name))
+                    if (_open.contains(line.name))
                       for (final item in line.items)
                         _MenuItem(item: item, active: item.pageNumber == Pagememory),
                     const SizedBox(height: 8),
