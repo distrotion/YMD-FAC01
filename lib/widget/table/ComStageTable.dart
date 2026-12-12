@@ -95,6 +95,7 @@ class ComStageTableRow extends StatelessWidget {
     this.showPart = false,
     this.showProgramNo = true,
     this.oddReason,
+    this.incomplete = false,
   });
 
   final List<StageColumn> columns;
@@ -102,6 +103,9 @@ class ComStageTableRow extends StatelessWidget {
 
   /// Why this bar is probably empty; the row is tinted and the reason shows on hover.
   final String? oddReason;
+
+  /// MES lost part of this bar's run: grey row, explained on hover.
+  final bool incomplete;
   final int index;
   final String? no;
   final String? barNo;
@@ -122,20 +126,26 @@ class ComStageTableRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final odd = oddReason != null;
+    final marked = odd || incomplete;
     final line = Container(
       color: odd
           ? PlatingColors.suspectRow
-          : (index % 2 == 0 ? Colors.white : PlatingColors.rowAlt),
+          : incomplete
+              ? PlatingColors.incompleteRow
+              : (index % 2 == 0 ? Colors.white : PlatingColors.rowAlt),
       child: Row(
         children: [
           SizedBox(
               width: StageTableSize.number,
-              child: odd
+              child: marked
                   ? Row(children: [
-                      const Padding(
-                        padding: EdgeInsets.only(left: 2),
-                        child: Icon(Icons.help_outline_rounded,
-                            size: 13, color: PlatingColors.suspectInk),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 2),
+                        child: odd
+                            ? const Icon(Icons.help_outline_rounded,
+                                size: 13, color: PlatingColors.suspectInk)
+                            : const Icon(Icons.link_off_rounded,
+                                size: 13, color: PlatingColors.incompleteInk),
                       ),
                       Expanded(child: oneunitbox(textin: no ?? '')),
                     ])
@@ -186,27 +196,43 @@ class ComStageTableRow extends StatelessWidget {
         ],
       ),
     );
-    if (!odd) return line;
-    return Tooltip(message: 'Probably an empty bar\n$oddReason', child: line);
+    if (odd) return Tooltip(message: 'Probably an empty bar\n$oddReason', child: line);
+    if (incomplete) {
+      return Tooltip(
+          message: 'Incomplete record: part of this bar\'s run was not recorded, '
+              'so missing tanks do not mean anything',
+          child: line);
+    }
+    return line;
   }
 }
 
-/// One line above a table of a line that marks probably-empty bars.
+/// One line above a line's table explaining the row tints; the empty-bar part only on lines
+/// that check for empty bars.
 class OddBarLegend extends StatelessWidget {
-  const OddBarLegend({Key? key}) : super(key: key);
+  const OddBarLegend({Key? key, this.showEmptyBar = true}) : super(key: key);
+
+  final bool showEmptyBar;
 
   @override
   Widget build(BuildContext context) {
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      Container(
-        width: 14,
-        height: 14,
-        decoration: BoxDecoration(
-            color: PlatingColors.suspectRow, border: Border.all(color: PlatingColors.suspectInk)),
-      ),
-      const SizedBox(width: 6),
-      Text('Probably an empty bar (odd tank times). Point at a row to see why.',
-          style: PlatingText.body.copyWith(color: PlatingColors.suspectInk)),
+      if (showEmptyBar) ...[
+        _swatch(PlatingColors.suspectRow, PlatingColors.suspectInk),
+        Text('Probably an empty bar',
+            style: PlatingText.body.copyWith(color: PlatingColors.suspectInk)),
+        const SizedBox(width: 16),
+      ],
+      _swatch(PlatingColors.incompleteRow, PlatingColors.incompleteInk),
+      Text('Incomplete record  (point at a row for why)',
+          style: PlatingText.body.copyWith(color: PlatingColors.incompleteInk)),
     ]);
   }
+
+  Widget _swatch(Color fill, Color border) => Container(
+        width: 14,
+        height: 14,
+        margin: const EdgeInsets.only(right: 6),
+        decoration: BoxDecoration(color: fill, border: Border.all(color: border)),
+      );
 }

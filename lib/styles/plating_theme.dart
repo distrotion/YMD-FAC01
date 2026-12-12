@@ -15,6 +15,10 @@ class PlatingColors {
   static const Color suspectRow = Color(0xFFFBE0D3);
   static const Color suspectInk = Color(0xFFB4532A);
 
+  /// Row of a bar whose record is incomplete (MES lost part of its run): neutral, not a warning.
+  static const Color incompleteRow = Color(0xFFE4E7EC);
+  static const Color incompleteInk = Color(0xFF5B6576);
+
   /// Lifting robots: hoist yellow, so they never read as a bath colour.
   static const Color robot = Color(0xFFF2B705);
 

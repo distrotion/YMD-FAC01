@@ -4,9 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// One PEELING02 bar: station -> time (s), and whether it left the line.
 class _Bar {
-  const _Bar(this.times, {this.finished = true});
+  const _Bar(this.times, {this.finished = true, this.incomplete = false});
   final Map<String, num> times;
   final bool finished;
+  final bool incomplete;
 }
 
 /// Typical PEELING02 times (old LineDataPelling02 data), Electro Cyanide in tank [cyanide].
@@ -19,6 +20,7 @@ Map<int, String> _check(List<_Bar> bars) => findOddBars<_Bar>(
       MesLines.peeling02.oddBarRule!,
       timeOf: (bar, station) => bar.times[station],
       finishedOf: (bar) => bar.finished,
+      skipOf: (bar) => bar.incomplete,
     );
 
 void main() {
@@ -55,5 +57,10 @@ void main() {
 
   test('zero times count as no time and are not compared', () {
     expect(_check([_normal('7'), _normal('8', change: {'5': 0})]), isEmpty);
+  });
+
+  test('an incomplete record is never flagged, but its times still count as usual times', () {
+    final skipped = Map<String, num>.from(_normal('7', change: {'4': 20}).times)..remove('7');
+    expect(_check([_normal('7'), _normal('8'), _Bar(skipped, incomplete: true)]), isEmpty);
   });
 }

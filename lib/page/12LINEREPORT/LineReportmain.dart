@@ -85,6 +85,8 @@ class _LineReportBodyState extends State<_LineReportBody> {
         lastDate: DateTime(2101));
     if (picked == null || !mounted) return;
     setState(() => LineReportVar.selectDate(widget.spec.line, picked));
+    // the picked day loads at once; Refresh reads it again later
+    context.read<LineRowsBloc>().add(LineRowsDay(_date));
   }
 
   Future<void> _importNames() async {
@@ -107,7 +109,7 @@ class _LineReportBodyState extends State<_LineReportBody> {
           ComReportToolbar(
             date: _date,
             onPickDate: _pickDate,
-            onShow: () => context.read<LineRowsBloc>().add(LineRowsDay(_date)),
+            onRefresh: () => context.read<LineRowsBloc>().add(LineRowsDay(_date)),
             onExportCsv: () => context.read<LineRowsBloc>().add(LineRowsExportCsv(_date)),
             excelButton: ComBtnExportExcel(spec: spec, dateOf: () => _date),
             onImport: _importNames,
@@ -115,11 +117,13 @@ class _LineReportBodyState extends State<_LineReportBody> {
           if (rows.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-              child: Text('No jigs shown for $_date. Pick another day or press Show day.',
+              child: Text('No jigs shown for $_date. Pick another day or press Refresh.',
                   style: PlatingText.body),
             ),
-          if (spec.oddBarRule != null)
-            const Padding(padding: EdgeInsets.fromLTRB(20, 8, 20, 0), child: OddBarLegend()),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+            child: OddBarLegend(showEmptyBar: spec.oddBarRule != null),
+          ),
           const SizedBox(height: 10),
           Expanded(
             child: Scrollbar(
@@ -154,6 +158,7 @@ class _LineReportBodyState extends State<_LineReportBody> {
                               qty: rows[i].qty,
                               loadingTime: rows[i].loadingTime,
                               oddReason: rows[i].oddReason,
+                              incomplete: rows[i].incomplete,
                             ),
                         ]),
                       ),

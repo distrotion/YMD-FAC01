@@ -99,7 +99,7 @@ class _LineDashboardBodyState extends State<_LineDashboardBody> {
             children: [
               SizedBox(
                 height: 18,
-                child: spec.oddBarRule == null ? null : const OddBarLegend(),
+                child: OddBarLegend(showEmptyBar: spec.oddBarRule != null),
               ),
               ComStageTableHeader(
                   columns: _stageColumns,
@@ -122,6 +122,7 @@ class _LineDashboardBodyState extends State<_LineDashboardBody> {
                         qty: rows[i].qty,
                         loadingTime: rows[i].loadingTime,
                         oddReason: rows[i].oddReason,
+                        incomplete: rows[i].incomplete,
                         onEditProgramNo: () => _editValue(
                             rows[i], 'PartName', 'Program no.', rows[i].programNo, false),
                         onEditQty: () => _editValue(rows[i], 'QTY', 'QTY', rows[i].qty, true),

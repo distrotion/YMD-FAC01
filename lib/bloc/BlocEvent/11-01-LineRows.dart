@@ -111,6 +111,7 @@ class LineRowsBloc extends Bloc<LineRowsEvent, LineRowsState> {
             rule,
             timeOf: MesRepository.stageTime,
             finishedOf: (row) => row['Finished'] == true,
+            skipOf: (row) => row['Incomplete'] == true,
             stationName: (station) => 'tank ${station.padLeft(2, '0')}',
           );
     return [

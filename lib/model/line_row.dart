@@ -13,6 +13,9 @@ class LineRow {
     this.oddReason,
   });
 
+  /// MES lost part of this bar's run, so missing stages say nothing about the bar.
+  bool get incomplete => raw['Incomplete'] == true;
+
   /// Row number on screen, from 1.
   final String no;
 

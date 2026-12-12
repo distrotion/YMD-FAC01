@@ -559,6 +559,8 @@ class MesRepository {
       'LoadingTime': _text(job['enter_at']),
       // left the line: every tank it will pass is recorded
       'Finished': job['exit_at'] != null,
+      // MES lost part of this bar's run (a gap while recording, or an old record with stages missing)
+      'Incomplete': job['gap'] == true || header['incomplete'] == true,
       // Saved by the MES script that reads E3/E0 of the PLC (read-only) for each bar.
       'PlcPartNo': _text(header['PLC_PartNo']),
       'PlcPartName': _text(header['PLC_PartName']),

@@ -8,7 +8,7 @@ class ComReportToolbar extends StatelessWidget {
     Key? key,
     required this.date,
     required this.onPickDate,
-    required this.onShow,
+    required this.onRefresh,
     required this.onExportCsv,
     required this.excelButton,
     this.onImport,
@@ -16,8 +16,11 @@ class ComReportToolbar extends StatelessWidget {
 
   /// Day shown, `YYYY-MM-DD`.
   final String date;
+  /// Picking a day loads it at once.
   final VoidCallback onPickDate;
-  final VoidCallback onShow;
+
+  /// Reads the shown day again (bars still running get new tank times).
+  final VoidCallback onRefresh;
   final VoidCallback onExportCsv;
   final Widget excelButton;
 
@@ -39,7 +42,7 @@ class ComReportToolbar extends StatelessWidget {
         children: [
           _DateChip(date: date, onTap: onPickDate),
           ComToolbarButton(
-              icon: Icons.table_rows_rounded, label: 'Show day', filled: true, onTap: onShow),
+              icon: Icons.refresh_rounded, label: 'Refresh', filled: true, onTap: onRefresh),
           const SizedBox(width: 14),
           ComToolbarButton(
               icon: Icons.description_outlined, label: 'Export CSV', onTap: onExportCsv),

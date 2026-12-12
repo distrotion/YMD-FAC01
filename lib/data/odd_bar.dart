@@ -31,13 +31,15 @@ class OddBarRule {
 /// Reason per row index for the rows that look odd; rows not in the map look normal.
 ///
 /// [timeOf] gives a row's recorded time in one station (null when it has none); [finishedOf]
-/// tells a bar that left the line from one still running. The usual time of each station is the
+/// tells a bar that left the line from one still running; [skipOf] rows (a record the recorder
+/// lost part of) still count towards the usual times but are never flagged. The usual time of each station is the
 /// median of the rows given, so it follows the line's own rhythm instead of fixed numbers.
 Map<int, String> findOddBars<T>(
   List<T> rows,
   OddBarRule rule, {
   required num? Function(T row, String station) timeOf,
   required bool Function(T row) finishedOf,
+  bool Function(T row)? skipOf,
   String Function(String station)? stationName,
 }) {
   final name = stationName ?? (station) => 'tank $station';
@@ -54,6 +56,7 @@ Map<int, String> findOddBars<T>(
   final reasons = <int, String>{};
   for (var index = 0; index < rows.length; index++) {
     final row = rows[index];
+    if (skipOf?.call(row) ?? false) continue;
     final found = <String>[];
     for (final station in checked) {
       final time = _positive(timeOf(row, station));
