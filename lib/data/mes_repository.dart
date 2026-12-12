@@ -426,12 +426,16 @@ class MesRepository {
     return raw is num ? raw : num.tryParse('${raw ?? ''}');
   }
 
+  /// Shown instead of a negative PLC timer: its 16-bit count wrapped while the line stood still.
+  static const String stoppedTimerText = 'stopped';
+
   /// Text of one tank value in a wide row, "-" when the bar has none.
   static String stageText(Map<String, dynamic> row, String station, StageValue value) {
     final stages = row[stageValuesKey];
     final values = stages is Map ? stages[station] : null;
     final raw = values is Map ? values[value.key] : null;
     final number = raw is num ? raw : num.tryParse('${raw ?? ''}');
+    if (value.key == 'time' && number != null && number < 0) return stoppedTimerText;
     // Zero is shown as "-" like the old tables: an idle rectifier or an empty timer.
     if (number == null || number.isNaN || number.isInfinite || number == 0) return '-';
     if (value.key == 'time') return number.round().toString();

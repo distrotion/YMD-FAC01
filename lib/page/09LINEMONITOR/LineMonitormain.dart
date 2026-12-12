@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import '../../bloc/BlocEvent/09-01-LineMonitor.dart';
 import '../../config/app_config.dart';
 import '../../data/global.dart';
+import '../../data/mes_repository.dart';
 import '../../model/line_monitor.dart';
 import '../../styles/plating_theme.dart';
 import '../../widget/common/ComLineLinkChip.dart';
@@ -173,6 +174,8 @@ class _LineMonitorBodyState extends State<LineMonitorBody> {
     if (!stage.occupied) return null;
     final sinceRead = _now.difference(snapshot.fetchedAt).inSeconds.clamp(0, 3600);
     final plcSeconds = stage.params['time'];
+    // A negative timer has wrapped, so it says nothing about how long the bar has been in.
+    if (plcSeconds != null && plcSeconds < 0) return null;
     if (plcSeconds != null) return Duration(seconds: plcSeconds.round() + sinceRead);
     final arriveMs = stage.arriveMs;
     if (arriveMs == null) return null;
@@ -607,7 +610,10 @@ class _Tank extends StatelessWidget {
                         if (occupied)
                           _BarTag(
                             jig: stage.jig!,
-                            dwell: dwell == null ? null : _clock(dwell!),
+                            dwell: _timerWrapped
+                                ? MesRepository.stoppedTimerText
+                                : (dwell == null ? null : _clock(dwell!)),
+                            stopped: _timerWrapped,
                             values: _values(),
                             edge: bathColor,
                             jigSize: jigSize,
@@ -646,6 +652,8 @@ class _Tank extends StatelessWidget {
     );
   }
 
+  bool get _timerWrapped => (stage.params['time'] ?? 0) < 0;
+
   /// Every recorded value except the timer, as number and unit: ("120", "A"), ("2.8", "V").
   List<(String, String)> _values() {
     final values = <(String, String)>[];
@@ -671,6 +679,7 @@ class _BarTag extends StatelessWidget {
     required this.jigSize,
     required this.smallSize,
     required this.compact,
+    this.stopped = false,
   });
   final String jig;
   final String? dwell;
@@ -681,6 +690,9 @@ class _BarTag extends StatelessWidget {
 
   /// A narrow tank: no side margin, and "°C" shortened to "°" so the numbers stay readable.
   final bool compact;
+
+  /// The timer has wrapped: [dwell] is a word, shown softer than a time.
+  final bool stopped;
 
   @override
   Widget build(BuildContext context) {
@@ -720,9 +732,10 @@ class _BarTag extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     child: Text(dwell!,
                         style: PlatingText.value.copyWith(
-                            fontSize: smallSize + 1.5,
-                            fontWeight: FontWeight.w800,
-                            color: PlatingColors.ink)),
+                            fontSize: stopped ? smallSize : smallSize + 1.5,
+                            fontWeight: stopped ? FontWeight.w600 : FontWeight.w800,
+                            fontStyle: stopped ? FontStyle.italic : FontStyle.normal,
+                            color: stopped ? PlatingColors.inkSoft : PlatingColors.ink)),
                   ),
                 ),
               if (values.isNotEmpty) ...[

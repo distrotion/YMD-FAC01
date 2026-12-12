@@ -41,6 +41,12 @@ class App_Bar extends StatelessWidget {
           const _Clock(),
           const SizedBox(width: 12),
           IconButton(
+            tooltip: 'Home',
+            icon: Icon(Icons.home_rounded,
+                color: Pagememory == 0 ? Colors.white38 : Colors.white),
+            onPressed: Pagememory == 0 ? null : openHome,
+          ),
+          IconButton(
             tooltip: 'Notifications',
             icon: const Icon(Icons.notifications_none_rounded, color: Colors.white70),
             onPressed: () {},

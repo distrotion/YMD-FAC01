@@ -9,6 +9,7 @@ import '../../page/09LINEMONITOR/LineMonitormain.dart';
 import '../../page/10TREND/Trendmain.dart';
 import '../../page/11LINEDASHBOARD/LineDashboardmain.dart';
 import '../../page/12LINEREPORT/LineReportmain.dart';
+import '../../page/page0.dart';
 
 /// One page of a line, as the menu, the home page and the app bar name it.
 class NavItem {
@@ -74,6 +75,13 @@ NavLine _lineNav(MesLineSpec spec,
     }
   }
   return null;
+}
+
+/// Back to the home page: one card per line.
+void openHome() {
+  Pagememory = 0;
+  CuPage = const Page0();
+  MainBodyContext.read<ChangePage_Bloc>().add(ChangePage());
 }
 
 void openNavItem(NavItem item) {
