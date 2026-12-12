@@ -1,3 +1,5 @@
+import '../data/odd_bar.dart';
+
 /// Central endpoint and line settings. Nothing else in the app should hold a server address.
 class AppConfig {
   static const String _mesUrlOverride = String.fromEnvironment('MES_URL');
@@ -44,7 +46,8 @@ class MesLineSpec {
       this.robotCount = 0,
       this.hasPlcPart = false,
       this.showProgramNo = true,
-      this.hasTrend = false});
+      this.hasTrend = false,
+      this.oddBarRule});
 
   /// Line id in MES (`/api/line-recorder/jobs?line=`), also the `?tv=` value.
   final String line;
@@ -72,6 +75,9 @@ class MesLineSpec {
 
   /// MES records datalog groups `<LINE>-<KIND>` for the Graph page.
   final bool hasTrend;
+
+  /// Bars whose times look like an empty load are highlighted (display only). Null: no check.
+  final OddBarRule? oddBarRule;
 
   String get mesUrl => AppConfig.mesUrl(host);
 }
@@ -113,9 +119,20 @@ class MesLines {
       showProgramNo: false,
       hasTrend: true);
 
-  /// Times only; Program no. and QTY are typed by hand, as before.
+  /// Times only; Program no. and QTY are typed by hand, as before. The PLC records every cycle,
+  /// loaded or not, so bars with odd tank times are marked "probably an empty bar".
   static const MesLineSpec peeling02 = MesLineSpec(
-      line: 'PEELING02', label: 'PEELING02', host: MesHost.pc4, device: 'PEELING02', robotCount: 1);
+      line: 'PEELING02',
+      label: 'PEELING02',
+      host: MesHost.pc4,
+      device: 'PEELING02',
+      robotCount: 1,
+      oddBarRule: OddBarRule(
+        stations: ['1', '2', '3', '4', '5', '6'],
+        // the Electro Cyanide tanks are used in turn: a finished bar has a time in one of them
+        oneOfStations: ['7', '8', '9', '10'],
+        oneOfName: 'Electro Cyanide tank',
+      ));
 
   static const List<MesLineSpec> all = [autoSn, autoGama, autoCu, peeling02];
 

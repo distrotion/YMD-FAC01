@@ -26,7 +26,10 @@ class LineDashboardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // keyed by line: every line uses this same page, and without the key Flutter would keep the
+    // previous line's bloc and state when the menu switches line on the same kind of page
     return BlocProvider(
+      key: ValueKey(spec.line),
       create: (_) => LineRowsBloc(spec)..add(LineRowsLive()),
       child: BlocBuilder<LineRowsBloc, LineRowsState>(
         builder: (context, state) =>
@@ -94,7 +97,10 @@ class _LineDashboardBodyState extends State<_LineDashboardBody> {
           scrollDirection: Axis.horizontal,
           child: Column(
             children: [
-              const SizedBox(height: 18),
+              SizedBox(
+                height: 18,
+                child: spec.oddBarRule == null ? null : const OddBarLegend(),
+              ),
               ComStageTableHeader(
                   columns: _stageColumns,
                   showPart: spec.hasPlcPart,
@@ -115,6 +121,7 @@ class _LineDashboardBodyState extends State<_LineDashboardBody> {
                         programNo: rows[i].programNo,
                         qty: rows[i].qty,
                         loadingTime: rows[i].loadingTime,
+                        oddReason: rows[i].oddReason,
                         onEditProgramNo: () => _editValue(
                             rows[i], 'PartName', 'Program no.', rows[i].programNo, false),
                         onEditQty: () => _editValue(rows[i], 'QTY', 'QTY', rows[i].qty, true),

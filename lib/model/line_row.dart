@@ -10,6 +10,7 @@ class LineRow {
     required this.qty,
     required this.loadingTime,
     required this.raw,
+    this.oddReason,
   });
 
   /// Row number on screen, from 1.
@@ -29,8 +30,12 @@ class LineRow {
   /// The whole wide row; the stage cells and PLC part columns are read from it.
   final Map<String, dynamic> raw;
 
+  /// Why the times look like an empty bar; null when they look normal.
+  final String? oddReason;
+
   /// Builds the row shown at [index] from a wide row of [MesRepository.fetchWideRows].
-  factory LineRow.fromWide(int index, Map<String, dynamic> wide) => LineRow(
+  factory LineRow.fromWide(int index, Map<String, dynamic> wide, {String? oddReason}) =>
+      LineRow(
         no: '${index + 1}',
         itemId: _cell(wide['ItemID']),
         barNo: _cell(wide['PartNumber']),
@@ -38,6 +43,7 @@ class LineRow {
         qty: _cell(wide['QTY']),
         loadingTime: _loadingTime(wide['LoadingTime']),
         raw: Map<String, dynamic>.from(wide),
+        oddReason: oddReason,
       );
 
   /// Missing values and "0" show as "-", like the old tables.

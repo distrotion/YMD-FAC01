@@ -25,7 +25,10 @@ class LineReportPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // keyed by line: every line uses this same page, and without the key Flutter would keep the
+    // previous line's bloc and state when the menu switches line on the same kind of page
     return BlocProvider(
+      key: ValueKey(spec.line),
       create: (_) => LineRowsBloc(spec)..add(LineRowsDay(LineReportVar.selectedDate(spec.line))),
       child: BlocConsumer<LineRowsBloc, LineRowsState>(
         listenWhen: (before, now) => now.errorNumber != before.errorNumber,
@@ -115,6 +118,8 @@ class _LineReportBodyState extends State<_LineReportBody> {
               child: Text('No jigs shown for $_date. Pick another day or press Show day.',
                   style: PlatingText.body),
             ),
+          if (spec.oddBarRule != null)
+            const Padding(padding: EdgeInsets.fromLTRB(20, 8, 20, 0), child: OddBarLegend()),
           const SizedBox(height: 10),
           Expanded(
             child: Scrollbar(
@@ -148,6 +153,7 @@ class _LineReportBodyState extends State<_LineReportBody> {
                               programNo: rows[i].programNo,
                               qty: rows[i].qty,
                               loadingTime: rows[i].loadingTime,
+                              oddReason: rows[i].oddReason,
                             ),
                         ]),
                       ),

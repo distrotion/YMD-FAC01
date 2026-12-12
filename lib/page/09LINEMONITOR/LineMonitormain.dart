@@ -32,7 +32,10 @@ class LineMonitorPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // keyed by line: every line uses this same page, and without the key Flutter would keep the
+    // previous line's bloc and state when the menu switches line on the same kind of page
     return BlocProvider(
+      key: ValueKey(spec.line),
       create: (_) => LineMonitor_Bloc(spec),
       child: BlocBuilder<LineMonitor_Bloc, LineMonitorState>(
         builder: (context, state) {

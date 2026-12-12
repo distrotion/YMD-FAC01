@@ -94,10 +94,14 @@ class ComStageTableRow extends StatelessWidget {
     this.onEditQty,
     this.showPart = false,
     this.showProgramNo = true,
+    this.oddReason,
   });
 
   final List<StageColumn> columns;
   final Map<String, dynamic> row;
+
+  /// Why this bar is probably empty; the row is tinted and the reason shows on hover.
+  final String? oddReason;
   final int index;
   final String? no;
   final String? barNo;
@@ -117,13 +121,25 @@ class ComStageTableRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: index % 2 == 0 ? Colors.white : PlatingColors.rowAlt,
+    final odd = oddReason != null;
+    final line = Container(
+      color: odd
+          ? PlatingColors.suspectRow
+          : (index % 2 == 0 ? Colors.white : PlatingColors.rowAlt),
       child: Row(
         children: [
           SizedBox(
               width: StageTableSize.number,
-              child: oneunitbox(textin: no ?? '')),
+              child: odd
+                  ? Row(children: [
+                      const Padding(
+                        padding: EdgeInsets.only(left: 2),
+                        child: Icon(Icons.help_outline_rounded,
+                            size: 13, color: PlatingColors.suspectInk),
+                      ),
+                      Expanded(child: oneunitbox(textin: no ?? '')),
+                    ])
+                  : oneunitbox(textin: no ?? '')),
           SizedBox(
               width: StageTableSize.fixed,
               child: oneunitbox(textin: barNo ?? '')),
@@ -170,5 +186,27 @@ class ComStageTableRow extends StatelessWidget {
         ],
       ),
     );
+    if (!odd) return line;
+    return Tooltip(message: 'Probably an empty bar\n$oddReason', child: line);
+  }
+}
+
+/// One line above a table of a line that marks probably-empty bars.
+class OddBarLegend extends StatelessWidget {
+  const OddBarLegend({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Container(
+        width: 14,
+        height: 14,
+        decoration: BoxDecoration(
+            color: PlatingColors.suspectRow, border: Border.all(color: PlatingColors.suspectInk)),
+      ),
+      const SizedBox(width: 6),
+      Text('Probably an empty bar (odd tank times). Point at a row to see why.',
+          style: PlatingText.body.copyWith(color: PlatingColors.suspectInk)),
+    ]);
   }
 }

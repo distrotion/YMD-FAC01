@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../config/app_config.dart';
 import '../../data/mes_repository.dart';
+import '../../data/odd_bar.dart';
 import '../../model/line_row.dart';
 import '../../widget/function/export_stage_csv.dart';
 
@@ -60,7 +61,7 @@ class LineRowsBloc extends Bloc<LineRowsEvent, LineRowsState> {
       final response = await MesRepository.fetchWideRows(spec);
       if (response.statusCode != 200 || response.signature == _liveSignature) return;
       _liveSignature = response.signature;
-      emit(state.withRows(_toRows(response.data.take(liveRowLimit))));
+      emit(state.withRows(_toRows(response.data.take(liveRowLimit).toList())));
     } finally {
       _liveLoading = false;
     }
@@ -100,8 +101,21 @@ class LineRowsBloc extends Bloc<LineRowsEvent, LineRowsState> {
     return _toRows(response.data);
   }
 
-  static List<LineRow> _toRows(Iterable<Map<String, dynamic>> wideRows) {
-    var index = 0;
-    return [for (final wide in wideRows) LineRow.fromWide(index++, wide)];
+  /// Table rows, with the odd-time check of the line done over the same rows.
+  List<LineRow> _toRows(List<Map<String, dynamic>> wideRows) {
+    final rule = spec.oddBarRule;
+    final oddReasons = rule == null
+        ? const <int, String>{}
+        : findOddBars<Map<String, dynamic>>(
+            wideRows,
+            rule,
+            timeOf: MesRepository.stageTime,
+            finishedOf: (row) => row['Finished'] == true,
+            stationName: (station) => 'tank ${station.padLeft(2, '0')}',
+          );
+    return [
+      for (var i = 0; i < wideRows.length; i++)
+        LineRow.fromWide(i, wideRows[i], oddReason: oddReasons[i]),
+    ];
   }
 }

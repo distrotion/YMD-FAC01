@@ -418,6 +418,14 @@ class MesRepository {
     }
   }
 
+  /// Recorded time (s) of one station in a wide row, null when the bar has none.
+  static num? stageTime(Map<String, dynamic> row, String station) {
+    final stages = row[stageValuesKey];
+    final values = stages is Map ? stages[station] : null;
+    final raw = values is Map ? values['time'] : null;
+    return raw is num ? raw : num.tryParse('${raw ?? ''}');
+  }
+
   /// Text of one tank value in a wide row, "-" when the bar has none.
   static String stageText(Map<String, dynamic> row, String station, StageValue value) {
     final stages = row[stageValuesKey];
@@ -549,6 +557,8 @@ class MesRepository {
       'PartName': _text(header['Program']) ?? _text(header['PartName']),
       'QTY': _text(header['QTY']),
       'LoadingTime': _text(job['enter_at']),
+      // left the line: every tank it will pass is recorded
+      'Finished': job['exit_at'] != null,
       // Saved by the MES script that reads E3/E0 of the PLC (read-only) for each bar.
       'PlcPartNo': _text(header['PLC_PartNo']),
       'PlcPartName': _text(header['PLC_PartName']),

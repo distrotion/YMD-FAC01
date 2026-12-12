@@ -11,6 +11,10 @@ class PlatingColors {
   static const Color alarm = Color(0xFFC0392B);
   static const Color live = Color(0xFF1F9E8A);
 
+  /// Row of a bar that is probably empty (odd tank times): a tint, not an alarm.
+  static const Color suspectRow = Color(0xFFFBE0D3);
+  static const Color suspectInk = Color(0xFFB4532A);
+
   /// Lifting robots: hoist yellow, so they never read as a bath colour.
   static const Color robot = Color(0xFFF2B705);
 
