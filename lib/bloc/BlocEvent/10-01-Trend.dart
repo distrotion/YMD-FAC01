@@ -12,7 +12,9 @@ abstract class Trend_Event {}
 /// Reads the list of recorded channels, then the values of the selected kind.
 class Trend_Load extends Trend_Event {}
 
-/// Reads the values again with the same kind and range.
+/// Reads the channel list and the values again with the same kind and range. The list is read
+/// too because a channel can be pointed at another tag in MES while this page stays open; its
+/// rows then carry the new tag and would not match the old one.
 class Trend_Refresh extends Trend_Event {}
 
 class Trend_SelectKind extends Trend_Event {
@@ -86,7 +88,7 @@ class TrendState {
 class Trend_Bloc extends Bloc<Trend_Event, TrendState> {
   Trend_Bloc(this.spec) : super(const TrendState()) {
     on<Trend_Load>((event, emit) => _loadLogs(emit));
-    on<Trend_Refresh>((event, emit) => _loadValues(emit));
+    on<Trend_Refresh>((event, emit) => _loadLogs(emit));
     on<Trend_SelectKind>((event, emit) {
       emit(state.copyWith(selectedKind: event.kind, dataByLog: const {}));
       return _loadValues(emit);
