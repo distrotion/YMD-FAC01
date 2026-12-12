@@ -7,7 +7,8 @@ import '../../config/app_config.dart';
 import '../../data/global.dart';
 import '../../data/mes_repository.dart';
 import '../../model/stage_table.dart';
-import '../../styles/plating_theme.dart';
+import '../../widget/common/ComLineLinkChip.dart';
+import '../../widget/common/ComMesNotice.dart';
 import '../../widget/common/ComBtnExportExcel.dart';
 import '../../widget/common/ComReportToolbar.dart';
 import '../../widget/function/import_part_csv.dart';
@@ -89,6 +90,12 @@ class _LineReportBodyState extends State<_LineReportBody> {
     context.read<LineRowsBloc>().add(LineRowsDay(_date));
   }
 
+  /// Reads the day again, and the tank list too if it failed when the page opened.
+  void _refresh() {
+    context.read<LineRowsBloc>().add(LineRowsDay(_date));
+    if (_stageColumns.isEmpty) _loadStageColumns();
+  }
+
   Future<void> _importNames() async {
     final result = await pickAndImportPartCsv(widget.spec);
     if (result == null || !mounted) return;
@@ -109,20 +116,27 @@ class _LineReportBodyState extends State<_LineReportBody> {
           ComReportToolbar(
             date: _date,
             onPickDate: _pickDate,
-            onRefresh: () => context.read<LineRowsBloc>().add(LineRowsDay(_date)),
+            onRefresh: _refresh,
             onExportCsv: () => context.read<LineRowsBloc>().add(LineRowsExportCsv(_date)),
             excelButton: ComBtnExportExcel(spec: spec, dateOf: () => _date),
             onImport: _importNames,
           ),
-          if (rows.isEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-              child: Text('No jigs shown for $_date. Pick another day or press Refresh.',
-                  style: PlatingText.body),
-            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-            child: OddBarLegend(showEmptyBar: spec.oddBarRule != null),
+            child: Row(children: [
+              ComLineLinkChip(spec: spec),
+              const SizedBox(width: 16),
+              Flexible(child: OddBarLegend(showEmptyBar: spec.oddBarRule != null)),
+            ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+            child: ComMesNotice(
+              spec: spec,
+              state: widget.state,
+              emptyText: 'No jigs recorded on $_date. Pick another day or press Refresh.',
+              retryText: 'Press Refresh to try again.',
+            ),
           ),
           const SizedBox(height: 10),
           Expanded(

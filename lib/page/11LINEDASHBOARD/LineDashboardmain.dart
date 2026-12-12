@@ -10,6 +10,8 @@ import '../../data/global.dart';
 import '../../data/mes_repository.dart';
 import '../../model/line_row.dart';
 import '../../model/stage_table.dart';
+import '../../widget/common/ComLineLinkChip.dart';
+import '../../widget/common/ComMesNotice.dart';
 import '../../widget/common/ComEditJobValue.dart';
 import '../../widget/table/ComStageTable.dart';
 import 'LineDashboardvar.dart';
@@ -33,17 +35,17 @@ class LineDashboardPage extends StatelessWidget {
       create: (_) => LineRowsBloc(spec)..add(LineRowsLive()),
       child: BlocBuilder<LineRowsBloc, LineRowsState>(
         builder: (context, state) =>
-            _LineDashboardBody(spec: spec, pageNumber: pageNumber, rows: state.rows),
+            _LineDashboardBody(spec: spec, pageNumber: pageNumber, state: state),
       ),
     );
   }
 }
 
 class _LineDashboardBody extends StatefulWidget {
-  const _LineDashboardBody({required this.spec, required this.pageNumber, required this.rows});
+  const _LineDashboardBody({required this.spec, required this.pageNumber, required this.state});
   final MesLineSpec spec;
   final int pageNumber;
-  final List<LineRow> rows;
+  final LineRowsState state;
 
   @override
   State<_LineDashboardBody> createState() => _LineDashboardBodyState();
@@ -62,7 +64,10 @@ class _LineDashboardBodyState extends State<_LineDashboardBody> {
     super.initState();
     _loadStageColumns();
     _refreshTimer = Timer.periodic(LineDashboardVar.refreshEvery, (_) {
-      if (mounted) context.read<LineRowsBloc>().add(LineRowsLive());
+      if (!mounted) return;
+      context.read<LineRowsBloc>().add(LineRowsLive());
+      // the tank list failed when the page opened (MES down): read it again until it comes
+      if (_stageColumns.isEmpty) _loadStageColumns();
     });
   }
 
@@ -83,10 +88,29 @@ class _LineDashboardBodyState extends State<_LineDashboardBody> {
   Widget build(BuildContext context) {
     Pagememory = widget.pageNumber;
     final spec = widget.spec;
-    final rows = widget.rows;
+    final rows = widget.state.rows;
     return SizedBox(
       height: 700,
-      child: Scrollbar(
+      child: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+          child: Row(children: [
+            ComLineLinkChip(spec: spec),
+            const SizedBox(width: 16),
+            Flexible(child: OddBarLegend(showEmptyBar: spec.oddBarRule != null)),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+          child: ComMesNotice(
+            spec: spec,
+            state: widget.state,
+            emptyText: 'No bars recorded on this line today yet.',
+            retryText:
+                'This page tries again every ${LineDashboardVar.refreshEvery.inSeconds} s.',
+          ),
+        ),
+        Expanded(child: Scrollbar(
         controller: _horizontal,
         thumbVisibility: true,
         interactive: true,
@@ -97,10 +121,6 @@ class _LineDashboardBodyState extends State<_LineDashboardBody> {
           scrollDirection: Axis.horizontal,
           child: Column(
             children: [
-              SizedBox(
-                height: 18,
-                child: OddBarLegend(showEmptyBar: spec.oddBarRule != null),
-              ),
               ComStageTableHeader(
                   columns: _stageColumns,
                   showPart: spec.hasPlcPart,
@@ -133,7 +153,8 @@ class _LineDashboardBodyState extends State<_LineDashboardBody> {
             ],
           ),
         ),
-      ),
+      )),
+      ]),
     );
   }
 
