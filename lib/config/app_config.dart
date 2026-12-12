@@ -7,26 +7,27 @@ class AppConfig {
 
   /// Base URL of the KPE MES on one PC ([MesHost]), without a trailing slash.
   ///
-  /// Served on port 80/443 (IIS): `<page origin>/mes/<host>`. Each IIS passes a short list of
-  /// MES paths on to the MES of that PC (see web/web.config), so the browser only ever talks to
-  /// the IIS it opened, and the same build works on every PC.
-  /// Any other port (a dev server): the page's host on [mesPort], whatever the host.
+  /// Served by an IIS, on any port (pc3 :80, pc4 :8080): `<page origin>/mes/<host>`. Each IIS
+  /// passes a short list of MES paths on to the MES of that PC (see web/web.config), so the
+  /// browser only ever talks to the IIS it opened, and the same build works on every PC.
+  /// Opened as localhost on another port (a dev server): `http://localhost:`[mesPort].
   /// `--dart-define=MES_URL=http://<an IIS>` makes a dev build read through that IIS.
-  static String mesUrl(String host) {
-    if (_mesUrlOverride.isNotEmpty) {
-      final base = _mesUrlOverride.endsWith('/')
-          ? _mesUrlOverride.substring(0, _mesUrlOverride.length - 1)
-          : _mesUrlOverride;
+  static String mesUrl(String host) => mesUrlFor(Uri.base, host, override: _mesUrlOverride);
+
+  /// [mesUrl] for a given page address; separate so the rule can be tested.
+  static String mesUrlFor(Uri page, String host, {String override = ''}) {
+    if (override.isNotEmpty) {
+      final base = override.endsWith('/') ? override.substring(0, override.length - 1) : override;
       return '$base/mes/$host';
     }
-    final page = Uri.base;
-    final servedByIis = page.hasAuthority &&
-        (page.scheme == 'http' || page.scheme == 'https') &&
-        page.port == (page.scheme == 'https' ? 443 : 80);
-    if (servedByIis) return '${page.origin}/mes/$host';
-    final pageHost = page.host.isEmpty ? 'localhost' : page.host;
-    return 'http://$pageHost:$mesPort';
+    final web = page.hasAuthority && (page.scheme == 'http' || page.scheme == 'https');
+    final defaultPort = page.port == (page.scheme == 'https' ? 443 : 80);
+    // another machine's address, or this machine's IIS on 80/443 (http://localhost/ on pc3)
+    if (web && (defaultPort || !_localHosts.contains(page.host))) return '${page.origin}/mes/$host';
+    return 'http://${web ? page.host : 'localhost'}:$mesPort';
   }
+
+  static const Set<String> _localHosts = {'localhost', '127.0.0.1', '::1', '[::1]'};
 }
 
 /// PCs that run a KPE MES. The name is the path prefix `/mes/<name>` every IIS proxies.
